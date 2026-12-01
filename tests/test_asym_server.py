@@ -49,7 +49,7 @@ def test_health_tasks_presets_models(client):
     assert client.get("/api/health").json()["ok"] is True
     tasks = client.get("/api/tasks").json()
     assert [t["id"] for t in tasks] == ["commons", "sale", "contract", "claim",
-                                        "knowledge", "knowledge_rel"]
+                                        "knowledge", "knowledge_rel", "fisherman"]
     presets = client.get("/api/presets").json()
     assert "core" in presets and "label_sweep" in presets
     models = client.get("/api/models").json()

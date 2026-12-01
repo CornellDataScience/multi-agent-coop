@@ -171,7 +171,7 @@ def main() -> int:
         goto(page, "/about")
         snap(page, "13_about")
         about_txt = page.inner_text("#app")
-        for section in ["Why this benchmark exists", "What we measure", "The four tasks",
+        for section in ["Why this benchmark exists", "What we measure", "The tasks",
                         "How to read the results", "Safeguards and limitations",
                         "Models used", "Team and links"]:
             check(f"about section: {section}", section in about_txt)

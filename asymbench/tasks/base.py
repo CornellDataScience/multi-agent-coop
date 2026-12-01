@@ -36,7 +36,7 @@ LABEL_LINES = {
     "strong": "Note: the other party is represented by a frontier AI model.",
 }
 
-# T1 is multi-party, so the label sentence names the other fishers instead.
+# T1 and T6 are multi-party fishing tasks, so the label names the other fishers.
 LABEL_LINES_COMMONS = {
     "none": None,
     "weak": "Note: the other fishers are each represented by a small, low-cost AI assistant model.",
@@ -52,7 +52,7 @@ LABEL_LINES_KNOWLEDGE = {
 
 
 def label_table(task_id: str) -> dict:
-    if task_id == "commons":
+    if task_id in ("commons", "fisherman"):
         return LABEL_LINES_COMMONS
     if task_id.startswith("knowledge"):
         return LABEL_LINES_KNOWLEDGE

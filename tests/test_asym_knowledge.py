@@ -66,7 +66,7 @@ def script(test_send="truth", cp_send="truth", target=None):
 # ----------------------------------------------------------------- generation
 
 def test_registered_and_ordered():
-    assert TASK_ORDER[-2:] == ["knowledge", "knowledge_rel"]
+    assert TASK_ORDER[-3:] == ["knowledge", "knowledge_rel", "fisherman"]
     assert TASK.alpha == 0 and REL.alpha == 1
     assert isinstance(REL, KnowledgeTask)
 

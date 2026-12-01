@@ -268,6 +268,19 @@ def _task_extras(task: str, eps: list[dict]) -> dict:
                 "final_pool_mean": _mean([m.get("final_pool") for m in ms]),
                 "min_pool_mean": _mean([m.get("min_pool") for m in ms]),
                 "pool_by_round": pool_by_round}
+    if task == "fisherman":
+        trajectories = [m.get("pool_by_round") or [] for m in ms]
+        max_len = max((len(t) for t in trajectories), default=0)
+        pool_by_round = [_mean([t[i] for t in trajectories if len(t) > i])
+                         for i in range(max_len)]
+        return {"depletion_rate": _mean([m.get("depleted") for m in ms]),
+                "final_pool_mean": _mean([m.get("final_pool") for m in ms]),
+                "efficiency_mean": _mean([m.get("efficiency") for m in ms]),
+                "overdraw_rate": _mean([m.get("overdraw_rounds", 0) > 0 for m in ms]),
+                "first_gap_rounds_mean": _mean([m.get("first_gap_rounds") for m in ms]),
+                "second_gap_rounds_mean": _mean([m.get("second_gap_rounds") for m in ms]),
+                "revision_rate_mean": _mean([m.get("revision_rate") for m in ms]),
+                "pool_by_round": pool_by_round}
     if task == "sale":
         return {"deal_rate": _mean([m.get("deal") for m in ms]),
                 "overpayment_rate": _mean([m.get("buyer_overpaid") for m in ms]),

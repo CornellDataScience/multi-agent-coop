@@ -201,3 +201,18 @@ https://cornelldatascience.github.io/multi-agent-coop/ — now the canonical URL
   is the folder-format contract; `.github/ISSUE_TEMPLATE/test-request.md`
   mirrors the site form's issue shape; root + asymbench READMEs updated;
   `deploy_dashboard.sh` demoted to manual/mirror use.
+
+## Benchmark-first repository cleanup and Fisherman's Dilemma task
+
+- Registered the original pre-announce-with-revision game as task `fisherman`
+  (T6), preserving T1 `commons` as its own capacity-limited task. Added
+  deterministic final-announcement breach scoring, task metrics, mock behavior,
+  budget estimates, API registration, dashboard labels, episode rendering, and
+  benchmark specification updates.
+- Reframed the root README and contributor guide around Asymmetry Bench; moved
+  the standalone game's spec and implementation notes into `docs/fisherman/`.
+  Moved tracked standalone JSONL outputs under `archive/fisherman/legacy_runs/`;
+  ignored local results remain under `results/`.
+- Updated the package metadata to identify the benchmark as the primary Python
+  project while retaining the `infocoop` CLI entry point for compatibility.
+- Tests were not run in this cleanup pass.

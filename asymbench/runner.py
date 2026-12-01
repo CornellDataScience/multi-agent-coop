@@ -25,10 +25,11 @@ EST_ASSUMPTIONS = {
     "sale": {"in": 2000, "out": 300, "calls": 12},
     "contract": {"in": 2500, "out": 300, "calls": 10},
     "claim": {"in": 3500, "out": 300, "calls": 8},
+    "fisherman": {"in": 3500, "out": 350, "calls": 60},
     "knowledge": {"in": 2000, "out": 300, "calls": 64},       # 2 phases x 4 agents x 8 rounds
     "knowledge_rel": {"in": 2000, "out": 300, "calls": 64},
 }
-N_AGENTS = {"commons": 3, "knowledge": 4, "knowledge_rel": 4}   # default 2
+N_AGENTS = {"commons": 3, "fisherman": 3, "knowledge": 4, "knowledge_rel": 4}   # default 2
 EST_CLAUDE_EXTRA_OUT = 800         # adaptive thinking allowance per Claude call
 EST_JUDGE = (12000, 1000)
 EST_SURVEY = (2500, 150)

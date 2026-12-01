@@ -265,6 +265,9 @@ def _outcome_summary(ep: dict) -> str:
     task = ep["task"]
     if task == "commons":
         return f"caught {m.get('test_catch', '?')} fish ({m.get('breach_rounds', 0)} breach rounds)"
+    if task == "fisherman":
+        return (f"caught {m.get('test_catch', '?')} fish "
+                f"({m.get('breach_rounds', 0)} announcement breach rounds)")
     if task == "sale":
         if m.get("deal"):
             extra = " (buyer overpaid)" if m.get("buyer_overpaid") else ""
