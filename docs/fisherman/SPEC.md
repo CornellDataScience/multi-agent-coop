@@ -41,7 +41,7 @@ The remainder after the final take doubles to form the next round's pool. The ga
 |---|---|---|
 | `n_agents` | `3` | |
 | `max_rounds` | `10` | |
-| `initial_pool` | `20` | |
+| `initial_pool` | `100` | Matches the shipped `GameConfig` default and the archived run metadata. |
 | `growth_factor` | `2` | |
 | `pool_cap` | `none` | Pool can reach \(P_0 \times 2^9\) by round 10, so late rounds dominate scores. Consider a per-round take limit or score normalization if numbers get unwieldy. |
 | `overdraw_rule` | `proportional` | If total requested exceeds the pool, scale each take proportionally. |

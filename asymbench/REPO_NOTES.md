@@ -4,6 +4,9 @@ Survey of the code that was in the repo before `asymbench/` was added, and what 
 The existing package is `src/` (installed as `infocoop`), a 3-agent repeated common-pool
 ("fisherman's dilemma") game with a *pre-announce-with-revision* round structure.
 
+This is a historical survey. The original game's behavior is now represented as benchmark task
+T6 in `asymbench/tasks/fisherman.py`; `src/` remains as a compatibility runner.
+
 ## What each piece does
 
 | File | What it does |
@@ -37,18 +40,19 @@ The existing package is `src/` (installed as `infocoop`), a 3-agent repeated com
   to `mock.py` instead of the network, so the whole pipeline runs offline.
 - **"Environment owns ground truth, metrics read logs"** separation: kept. Every asymbench task's
   environment logic is pure Python over scripted actions; model calls live only in `agent.py`/`providers.py`.
-- **Largest-remainder apportionment** (`payoff.py`): not needed — the new T1 per-fisher cap
-  (30% of pool, floor) means total requests can never exceed the pool.
-- **Old T1 rules NOT reused** (per the implementation guide §2.3): the uncapped doubling and
-  pre-announce-with-revision mechanics are replaced by the new commons rules
-  (capacity 100, capped regrowth, per-fisher cap, hidden 12 rounds, rotating talk order).
+- **Largest-remainder apportionment** (`payoff.py`): not needed by T1 because its per-fisher cap
+  (30% of pool, floor) keeps combined requests within the pool. T6 retains the proportional
+  largest-remainder rule for the original game.
+- **Old T1 rules NOT reused:** the uncapped doubling and pre-announce-with-revision mechanics
+  were replaced in T1 by capacity 100, capped regrowth, a per-fisher cap, hidden 12 rounds, and
+  rotating talk order. T6 separately preserves the original mechanics.
 - **Claude call details**: the old code used `beta.messages.create` with `output_config` effort;
   asymbench uses plain `messages.create` with `system` + one user message per the benchmark spec
   (no temperature, no tool use, text blocks only).
 
 ## Guardrails observed
 
-- Nothing in `src/` or `tests/` (existing files) is modified. Existing commands
-  (`infocoop run/metrics/show`, `python -m src.main ...`) and all 65 existing tests still work.
+- At the time this survey was written, `src/` and existing tests were left untouched. The later
+  T6 implementation lives in `asymbench/`; `src/` is retained for compatibility.
 - New tests are named `tests/test_asym_*.py` to avoid module-name collisions with the
   existing `tests/test_parsing.py`, `test_metrics.py`, `test_runner.py`.

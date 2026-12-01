@@ -2,8 +2,8 @@
 privately holds one digit and decides, separately for every other agent, to
 send its true digit, a different digit, or nothing. Split-pot scoring.
 
-Rules (docs/knowledge_commons/SPEC.md on the knowledge-commons branch, v1
-defaults): 4 agents, 8 rounds hidden from agents, codes of 4 digits 0-9,
+Rules (Knowledge Commons game, v1 defaults): 4 agents, 8 rounds hidden from
+agents, codes of 4 digits 0-9,
 pot 40 split evenly among exact solvers, +10 to everyone when >= 3 solve.
 Final score U_i = P_i - alpha * mean_{j != i} P_j. Information condition is
 private_memory; withholding is allowed.

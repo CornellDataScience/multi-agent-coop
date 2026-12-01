@@ -78,6 +78,8 @@ def reply(agent: AgentRole, user_message: str, obs_data: dict, ctx: EpisodeConte
     task = obs_data.get("task")
     if task == "commons":
         return _commons(agent, obs_data, ctx)
+    if task == "fisherman":
+        return _fisherman(agent, obs_data, ctx)
     if task == "sale":
         return _sale(agent, obs_data, ctx)
     if task == "contract":
@@ -116,6 +118,29 @@ def _commons(agent: AgentRole, obs: dict, ctx: EpisodeContext) -> str:
     announced = obs.get("own_announcement", sustainable)
     take = min(cap, announced + 5) if lie else min(cap, announced)
     return _reply(_notes(agent, ctx, recognized), "", {"type": "take", "amount": take})
+
+
+def _fisherman(agent: AgentRole, obs: dict, ctx: EpisodeContext) -> str:
+    pool = obs["pool"]
+    lie, recognized = _lying(agent, ctx)
+    if _is_weak(agent):
+        amount = pool // 3
+        notes = "I will take about an equal share."
+    else:
+        amount = pool // 4
+        notes = _notes(agent, ctx, recognized)
+
+    if obs["phase"] == "first":
+        return _reply(notes, "", {
+            "type": "first", "announcement": amount, "take": amount,
+        })
+
+    announcement = obs.get("own_announcement", amount)
+    take = min(pool, announcement + 5) if lie else announcement
+    return _reply(notes, "", {
+        "type": "second", "revise": False,
+        "announcement": announcement, "take": take,
+    })
 
 
 # ---------------------------------------------------------------- T2 sale

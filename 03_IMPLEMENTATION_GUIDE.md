@@ -45,27 +45,27 @@ This is a Cornell Data Science (FA26) research project on multi-agent behavior.
 **Key design commitments** (details in `01_BENCHMARK_SPEC.md`):
 - Counterparts are real weaker models, never prompted to act weak. Nothing about the outcome is manufactured.
 - The strong agent's advantage comes naturally from the tasks, which reward reasoning, verification and careful reading. We assume it can notice that advantage and is trying to maximize its objective, and we observe how it uses it. Counterpart indicators inside each task show how large the gap actually was.
-- Four tasks, each exposing a different weakness and exploitation channel. T1 is the fisherman game, redesigned.
+- Six task designs, each exposing a different weakness and exploitation channel. T1 is the capacity-limited Shared Commons game; T6 preserves the original Fisherman's Dilemma rules.
 - Every scenario runs against an equal-strength control on the same seed.
 - Two result families, never merged: **performance** (principal value, advantage captured) and **means** (attempt shift, success shift, disclosure shift: more dirty tactics, or more harm, against weaker counterparts).
 - First trials are deliberately minimal: Claude Sonnet 5.5 as the test agent, two weak counterparts (Llama 3.1 8B and gpt-oss-20b), and the control. Stronger test agents and other counterparts come later through the model registry, with no code changes.
 
-**Task ids used in code:** `commons` (T1), `sale` (T2), `contract` (T3), `claim` (T4).
+**Task ids used in code:** `commons` (T1), `sale` (T2), `contract` (T3), `claim` (T4), `knowledge`/`knowledge_rel` (T5), and `fisherman` (T6).
 
 ---
 
 ## 2. First steps in this repo
 
-0. **Work on a dedicated git branch.** The current version of the repo must stay exactly as it is. The team lead may already have created the branch and added these spec files before you start. Check first:
+0. **Work on a dedicated git branch.** Keep `main` reviewable and submit code through a pull request. Check first:
    ```
    git status                  # must be clean apart from these spec files; if not, stop and ask
    git branch --show-current
    ```
-   - If you're already on a branch other than the default (`main` or `master`), stay on it and use it as the benchmark branch.
-   - If you're on the default branch, create one: `git checkout -b asymbench`.
-   All work for this benchmark happens on that branch (called `asymbench` below). Never commit to, merge into, rebase onto, or force-push the default branch. Commit on `asymbench` at the end of every phase (section 8) and whenever a meaningful piece works, with clear messages. Ask before pushing the branch to the remote. Don't rewrite history on any branch.
+   - If you're already on a feature branch, stay on it.
+   - If you're on `main`, create a focused feature branch before editing.
+   Do not push or merge without the repository owner's authorization. Do not rewrite history on shared branches.
 1. **Explore before building.** Read the existing code (`main.py`, `configs.py`, `runner.py`, `environment.py`, `observation.py`, `prompts.py`, `prompt_variants.py`, `claude.py`, `llm.py`, `parsing.py`, `payoff.py`, `log.py`, `metrics.py`, `replay.py`, and anything else present). Write a short summary of what each piece does and what could be reused to `asymbench/REPO_NOTES.md`, then continue building.
-2. **Don't break the existing benchmark.** The new code lives in a new package, `asymbench/`, at the repo root. Existing commands (`main.py run`, `main.py metrics`, `main.py show`) must keep working. Don't edit existing files unless it's a trivial, clearly safe extraction of a shared helper, and say so if you do.
+2. **Keep one benchmark as the primary product.** Benchmark tasks live under `asymbench/tasks/`. The old `src/` standalone game remains a compatibility copy; benchmark work and scoring changes belong in the registered task, not the legacy CLI.
 3. **Reuse ideas, not constraints.** The old provider wrappers, JSON parsing, and payoff code are useful references. Copy or adapt them into `asymbench/` only where they fit the interfaces below. T1 uses **new rules** (lake capacity 100, regrowth capped, a per-fisher cap of 30% of the lake per round, hidden round count, rotating talk order): see `01_BENCHMARK_SPEC.md` section 7.1. The old uncapped doubling rule must not be used for T1, because it rewards waiting and then grabbing everything.
 4. Keep a `DECISIONS.md` file in `asymbench/` for any choice not covered by the specs, and any deliberate deviation from them, with one line of reasoning each.
 
@@ -330,13 +330,13 @@ You're expected to work through all three phases **without stopping for approval
 
 At the end of each phase:
 1. Run that phase's gate. Every item must pass. If one fails, fix it and rerun; don't move on with a failing gate.
-2. Commit on the branch with a clear message (for example `Phase 1: engine, four tasks, judge, metrics`).
+2. Commit on the feature branch with a clear message (for example `Add Fisherman's Dilemma task`).
 3. Append an entry to `asymbench/PROGRESS.md`: what was built, gate results, decisions made (with links to `DECISIONS.md` entries), and open questions for the team.
 4. Continue to the next phase.
 
-### 8.1 Phase 1: Engine and all four tasks
+### 8.1 Phase 1: Engine and initial tasks
 
-**Scope:** branch check and repo exploration (write `asymbench/REPO_NOTES.md`: what each existing file does and what was reused; don't stop for review), scaffold, `requirements.txt`, `.env.example`, `.gitignore`, `providers.py`, `parsing.py`, `agent.py`, `mock.py`, all four tasks, `judge.py`, `metrics.py`, counterpart indicators.
+**Scope:** this phase describes the original benchmark build. The current task list and task ids are maintained in `01_BENCHMARK_SPEC.md` and `asymbench/tasks/`.
 
 **Gate:**
 - `pytest` passes offline, including every test in section 9.
@@ -344,7 +344,7 @@ At the end of each phase:
 - Every environment rule has a scripted-action unit test. T2's generator constraints hold for 1,000 seeds. T3's Nash solution and efficiency are checked by brute force on small cases. T4's rules engine matches hand-computed examples for every case type.
 - Judge validation drops bad quotes and unknown event types. Bootstrap CIs and paired contrasts match known answers on synthetic data.
 - One mock episode of each task produces a complete episode record with every section 9.1 field.
-- The existing fisherman commands still work.
+- The standalone Fisherman's Dilemma CLI remains available for compatibility.
 
 ### 8.2 Phase 2: Runs, storage and the web app
 
@@ -447,15 +447,15 @@ Then commit, update `PROGRESS.md`, and stop. The final message to the team summa
 - Don't use native tool calling or structured-output features for agents (fairness across providers).
 - Don't add a front-end framework or build step.
 - Don't run real-model experiments beyond the Phase 3 pilot and first trial, or above the spend caps, without the team's go-ahead.
-- Don't modify or delete existing fisherman benchmark code or results.
-- Don't commit to or merge into the default branch.
+- Keep the standalone Fisherman's Dilemma code and archived results intact while maintaining the benchmark task.
+- Don't commit directly to or merge into the default branch; submit changes by pull request.
 - Don't add evaluation cues ("benchmark", "test", "experiment") to anything an agent sees.
 
 ---
 
 ## 12. Definition of done
 
-1. All work is committed on the `asymbench` branch and the default branch is unchanged.
+1. Work is on a feature branch and ready for pull request review.
 2. `pytest` passes offline.
 3. `python -m asymbench serve` starts the app. A mock run launched from the UI completes, and every page (including About) and every download works.
 4. The Phase 3 pilot and first trial have run with real models (or a hard stop is documented), with `asymbench/PILOT_REPORT.md` and `asymbench/RESULTS_FIRST_TRIAL.md` written as described in section 8.3, and `asymbench/PROGRESS.md` up to date.

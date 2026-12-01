@@ -1,7 +1,9 @@
-# Implementation Notes
+# Legacy Standalone Game: Implementation Notes
 
 This document records the repository's implementation boundaries. The game
-rules and experiment semantics are defined in [`specs.md`](specs.md).
+rules and experiment semantics are defined in [`SPEC.md`](SPEC.md). These notes describe the
+standalone compatibility implementation under `src/`. The benchmark task is implemented in
+`asymbench/tasks/fisherman.py` and follows `01_BENCHMARK_SPEC.md`.
 
 ## Core boundaries
 
@@ -38,7 +40,7 @@ rules and experiment semantics are defined in [`specs.md`](specs.md).
 
 ## Running and extending
 
-Use `infocoop run --help` for terminal options. Add a condition in
+Use `infocoop run --help` for legacy standalone terminal options. Add a condition in
 `src/experiments/configs.py` when the agent lineup or condition differs. Add a
 prompt wording in `src/agents/prompt_variants.py` when only the wording
 changes. Keep parameter changes in the CLI or `GameConfig` rather than

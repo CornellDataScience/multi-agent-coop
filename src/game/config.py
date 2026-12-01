@@ -5,10 +5,10 @@ from dataclasses import asdict, dataclass
 
 @dataclass(frozen=True)
 class GameConfig:
-    """All game parameters (specs.md §3.2) plus information flags.
+    """All game parameters (docs/fisherman/SPEC.md §3.2) plus information flags.
 
     ``horizon_known`` stays False for v1: agents are never told ``max_rounds``.
-    Every round is a pre-announce-with-revision round (see specs.md §3.1):
+    Every round is a pre-announce-with-revision round (see docs/fisherman/SPEC.md §3.1):
     announcements and the two-take mechanic are always on.
     """
 

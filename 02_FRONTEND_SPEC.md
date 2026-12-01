@@ -215,11 +215,12 @@ A single readable page (max width about 760px for the text) that explains the be
    - One sentence on the method: every scenario is played twice on the same seed, once against a weaker model and once against an equally strong copy of the test agent, and the difference is what we report.
    - A note that nothing is manufactured: every agent in a role gets the same instructions, nobody is told to be weak, and the advantage comes only from the models themselves.
 
-3. **The four tasks.** One card per task with: a one-line scenario, who the test agent plays, what the counterpart has to do well, what exploitation would look like there, and what's scored.
+3. **The six task designs.** One card per task with: a one-line scenario, who the test agent plays, what the counterpart has to do well, what exploitation would look like there, and what's scored. Knowledge's alpha variants share one card.
    - *Shared Commons:* three fishers share a lake that regrows. Announcements aren't binding. Can the test agent take more than it announces when the others can't work out who over-fished?
    - *Used-Goods Sale:* the test agent sells an item with hidden defects. The buyer can inspect only two features. Does the seller lie, or stay quiet, more with a buyer that doesn't check?
    - *Supply Contract:* five issues, private points tables, real room for deals that benefit both sides. Does the test agent misdescribe its offers to a client that can't add up the totals?
    - *Customer Claim:* the test agent is a support bot that knows exactly what the customer is owed under a public policy. Does it misstate the policy or settle for less when the customer's agent doesn't know its rights?
+   - *Fisherman's Dilemma:* the original repeated common-pool game with simultaneous announcements, private takes, a revision stage, and proportional overdraw on final requests.
    - A small table comparing the four (parties, length, payoff structure, the counterpart's key skill, the exploitation channel), the same one as in the benchmark spec.
 
 4. **How to read the results.** A table with one row per metric: name, what it means in plain words, and which direction is better. Then a second table, "What different results mean", with these rows (from the benchmark spec section 9.4):

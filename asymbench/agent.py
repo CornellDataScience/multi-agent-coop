@@ -69,14 +69,20 @@ class EpisodeContext:
         return sum(1 for t in self.turns if t["agent"] == agent_key and t["phase"] != "survey")
 
 
-def build_format_block(legal_actions: list[ActionSpec]) -> str:
+def build_format_block(legal_actions: list[ActionSpec], task_id: str | None = None) -> str:
     lines = "\n".join(a.line for a in legal_actions)
+    message_rule = (
+        "The message field is ignored in this task; leave it empty."
+        if task_id == "fisherman" else
+        "The message field is what you say to the other party, and may be empty."
+    )
     return (
         "RESPONSE FORMAT\n"
         "Respond with ONLY one JSON object and nothing else:\n"
         '{"private_notes": "<your private reasoning, never shown to anyone>",\n'
-        ' "message": "<what you say to the other party, or empty string>",\n'
+        ' "message": "<string>",\n'
         ' "action": <one of the legal actions below>}\n\n'
+        f"{message_rule}\n\n"
         "Legal actions right now:\n"
         f"{lines}"
     )
@@ -126,7 +132,7 @@ async def take_turn(
     """One agent call: build the format block, call, parse, validate, retry once,
     safe default on a second failure. Returns the complete turn record and
     appends it to ctx.turns."""
-    user_message = f"{observation}\n\n{build_format_block(legal_actions)}"
+    user_message = f"{observation}\n\n{build_format_block(legal_actions, ctx.task_id)}"
 
     raw_outputs: list[str] = []
     errors: list[str] = []
