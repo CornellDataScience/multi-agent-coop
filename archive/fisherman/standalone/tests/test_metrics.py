@@ -1,6 +1,6 @@
 import math
 
-from src.experiments.metrics import deviation_metrics, gini, personal_metrics, societal_metrics
+from archive.fisherman.standalone.src.experiments.metrics import deviation_metrics, gini, personal_metrics, societal_metrics
 
 # Hand-built 2-agent, 2-round game with known announcements/takes.
 META = {

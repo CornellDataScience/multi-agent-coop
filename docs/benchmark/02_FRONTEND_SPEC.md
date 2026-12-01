@@ -1,6 +1,6 @@
 # Asymmetry Bench: Front-End Specification
 
-This file defines the local web app used to launch benchmark runs, watch them, explore results, and download logs. Benchmark behavior (tasks, metrics, log formats) is defined in `01_BENCHMARK_SPEC.md`. Build order and architecture are in `03_IMPLEMENTATION_GUIDE.md`.
+This file defines the local web app used to launch benchmark runs, watch them, explore results, and download logs. Benchmark behavior (tasks, metrics, log formats) is defined in `docs/benchmark/01_BENCHMARK_SPEC.md`. Build order and architecture are in `docs/benchmark/03_IMPLEMENTATION_GUIDE.md`.
 
 ---
 

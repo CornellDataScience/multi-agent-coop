@@ -1,7 +1,7 @@
-from src.agents.llm import OllamaAgent
-from src.game.config import GameConfig
-from src.game.environment import Environment
-from src.information.observation import Observation
+from archive.fisherman.standalone.src.agents.llm import OllamaAgent
+from archive.fisherman.standalone.src.game.config import GameConfig
+from archive.fisherman.standalone.src.game.environment import Environment
+from archive.fisherman.standalone.src.information.observation import Observation
 
 
 def _first_obs():

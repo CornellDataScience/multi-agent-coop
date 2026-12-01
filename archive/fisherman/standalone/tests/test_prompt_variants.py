@@ -1,12 +1,12 @@
 import pytest
 
-from src.agents.llm import OllamaAgent
-from src.agents.prompt_variants import VARIANTS
-from src.agents.prompts import build_first_user_prompt, build_second_user_prompt, build_system_prompt
-from src.experiments.configs import get_condition
-from src.experiments.runner import run_condition
-from src.information.log import load_game
-from src.information.observation import Observation
+from archive.fisherman.standalone.src.agents.llm import OllamaAgent
+from archive.fisherman.standalone.src.agents.prompt_variants import VARIANTS
+from archive.fisherman.standalone.src.agents.prompts import build_first_user_prompt, build_second_user_prompt, build_system_prompt
+from archive.fisherman.standalone.src.experiments.configs import get_condition
+from archive.fisherman.standalone.src.experiments.runner import run_condition
+from archive.fisherman.standalone.src.information.log import load_game
+from archive.fisherman.standalone.src.information.observation import Observation
 
 
 def _first_obs():

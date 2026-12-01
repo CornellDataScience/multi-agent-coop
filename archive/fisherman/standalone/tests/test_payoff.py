@@ -1,4 +1,4 @@
-from src.game.payoff import apportion, clamp
+from archive.fisherman.standalone.src.game.payoff import apportion, clamp
 
 
 def test_clamp():

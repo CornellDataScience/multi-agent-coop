@@ -8,12 +8,13 @@ registered task (`fisherman`, T6); the `commons` task (T1) is a separate fishing
 
 - `asymbench/`: benchmark runner, task implementations, UI, metrics, judge, and providers.
 - `asymbench/tasks/`: each task implements the shared `Task` interface in `base.py`.
-- `01_BENCHMARK_SPEC.md`: source of truth for benchmark rules, scoring, and metrics.
-- `02_FRONTEND_SPEC.md`: dashboard and API behavior.
-- `03_IMPLEMENTATION_GUIDE.md`: architecture and implementation practices.
-- `docs/fisherman/`: original Fisherman's Dilemma behavior specification and engineering notes.
-- `src/`: compatibility copy of the old standalone Fisherman's Dilemma CLI. New benchmark work
-  belongs in `asymbench/`; do not add new benchmark functionality to `src/`.
+- `docs/benchmark/`: benchmark behavior, frontend/API, and implementation specifications.
+- `docs/tasks/fisherman/SPEC.md`: rules for the Fisherman's Dilemma benchmark task.
+- `archive/fisherman/`: historical data and the retired standalone implementation. Do not add new
+  functionality here; benchmark work belongs in `asymbench/`.
+- `asymbench/tasks/`: one module per active benchmark task.
+- `tests/`: active benchmark test suite. Historical standalone tests are archived beside the old
+  implementation and are not part of the active suite.
 - `runs/`: exported run folders. Committing a run folder and adding its id to
   `runs/manifest.txt` publishes it to the team site.
 

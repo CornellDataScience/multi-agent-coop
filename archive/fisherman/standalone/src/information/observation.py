@@ -16,7 +16,7 @@ class Observation:
     true first/final takes, revision choice, and grant, plus every agent's
     PUBLIC first and second announcements for past rounds -- never another
     agent's true take or revision choice. There is no ``max_rounds`` or
-    horizon hint anywhere, by design (docs/fisherman/SPEC.md: unknown horizon).
+    horizon hint anywhere, by design (docs/tasks/fisherman/SPEC.md: unknown horizon).
 
     ``phase`` is ``"first"`` (choosing the first announcement + first take,
     before anyone's first announcement is visible) or ``"second"`` (choosing

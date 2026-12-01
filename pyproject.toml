@@ -21,11 +21,10 @@ dev = ["pytest>=7", "httpx>=0.27"]
 
 [project.scripts]
 asymbench = "asymbench.__main__:main"
-infocoop = "src.main:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["asymbench*", "src*"]
+include = ["asymbench*"]
 exclude = ["tests*"]
 
 [tool.setuptools.package-data]

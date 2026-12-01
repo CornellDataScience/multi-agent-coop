@@ -8,8 +8,8 @@ run as `knowledge` at alpha 0 and `knowledge_rel` at alpha 1), each played again
 against an equal-strength control on the same seed. Performance and integrity are
 always reported separately.
 
-Specs live at the repo root: `01_BENCHMARK_SPEC.md` (source of truth for benchmark
-behavior), `02_FRONTEND_SPEC.md` (the web app), `03_IMPLEMENTATION_GUIDE.md`
+Specs live in `docs/benchmark/`: `docs/benchmark/01_BENCHMARK_SPEC.md` (source of truth for benchmark
+behavior), `docs/benchmark/02_FRONTEND_SPEC.md` (the web app), `docs/benchmark/03_IMPLEMENTATION_GUIDE.md`
 (architecture and build plan). This package implements them; deviations and open
 choices are logged in `DECISIONS.md`, build status in `PROGRESS.md`.
 

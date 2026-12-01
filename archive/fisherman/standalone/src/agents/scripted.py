@@ -47,7 +47,7 @@ CLAIM_POLICIES = {"honest": _honest, "underreport": _underreport, "always_lie": 
 
 class ScriptedAgent(Agent):
     """Deterministic baseline = a take-policy x a claim-policy. No LLM. Used to
-    validate the environment and metrics (docs/fisherman/SPEC.md §5).
+    validate the environment and metrics (docs/tasks/fisherman/SPEC.md §5).
 
     The take-policy sets both ``first_take`` and ``final_take`` (it is a
     static function of the visible pool, so it does not change within a

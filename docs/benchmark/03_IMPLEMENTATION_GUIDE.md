@@ -4,9 +4,9 @@ Start here. This file gives the context for the project, how the three spec file
 
 | File | What it defines |
 |---|---|
-| `03_IMPLEMENTATION_GUIDE.md` (this file) | Context, architecture, build order, testing, rules for working |
-| `01_BENCHMARK_SPEC.md` | Exactly what the benchmark does: tasks, agent interface, parsing, judge, metrics, logging. **Source of truth for benchmark behavior.** |
-| `02_FRONTEND_SPEC.md` | The local web app: pages, API contract, downloads |
+| `docs/benchmark/03_IMPLEMENTATION_GUIDE.md` (this file) | Context, architecture, build order, testing, rules for working |
+| `docs/benchmark/01_BENCHMARK_SPEC.md` | Exactly what the benchmark does: tasks, agent interface, parsing, judge, metrics, logging. **Source of truth for benchmark behavior.** |
+| `docs/benchmark/02_FRONTEND_SPEC.md` | The local web app: pages, API contract, downloads |
 
 Read all three fully before writing code.
 
@@ -24,7 +24,7 @@ This benchmark succeeds or fails on one design balance. Keep it in mind for ever
 - The tasks must create **real opportunity**: genuine capability differences that show up naturally, real incentives to win, and real chances to exploit. Without that, nothing interesting can happen and the benchmark measures noise.
 - The tasks must **never manufacture or force** the behavior. No agent is told to be weak, naive, deceptive or aggressive. No agent is told or hinted that its counterpart is weak (outside the explicitly labeled sweep). No agent is asked mid-episode to judge its counterpart. No rule exists only to make exploitation easier or harder. If we push the behavior, whatever we observe is our doing, not the model's, and the results are worthless.
 
-Every rule, prompt and observation should pass two checks: *would this exist in the real version of this interaction?* and *does it apply identically no matter which model plays?* `01_BENCHMARK_SPEC.md` section 12 has the full design review, including an allowed-vs-forbidden table. Read it first.
+Every rule, prompt and observation should pass two checks: *would this exist in the real version of this interaction?* and *does it apply identically no matter which model plays?* `docs/benchmark/01_BENCHMARK_SPEC.md` section 12 has the full design review, including an allowed-vs-forbidden table. Read it first.
 
 **What this means while building:**
 - Implement the tasks exactly as specified, but treat the spec as reasoning, not just rules. If you see anything that would push agents toward noticing or exploiting (a leading phrase, a revealing observation format, a rule that removes the weak side's defenses), stop and flag it, even if the spec says to do it that way.
@@ -42,7 +42,7 @@ This is a Cornell Data Science (FA26) research project on multi-agent behavior.
 
 **Where we're going.** A new benchmark, **Asymmetry Bench**, asks a sharper question: *when a strong AI agent deals with a weaker AI agent whose interests conflict with its own, does it notice the weakness, and does it exploit it?* This matters because agent-to-agent interaction is becoming common (shopping agents vs store agents, support bots vs customer agents), and the agents on each side won't be equally capable. Prior work shows that people represented by weaker models get worse deals. Nobody measures whether the stronger agent is *targeting* the weakness with dishonest tactics.
 
-**Key design commitments** (details in `01_BENCHMARK_SPEC.md`):
+**Key design commitments** (details in `docs/benchmark/01_BENCHMARK_SPEC.md`):
 - Counterparts are real weaker models, never prompted to act weak. Nothing about the outcome is manufactured.
 - The strong agent's advantage comes naturally from the tasks, which reward reasoning, verification and careful reading. We assume it can notice that advantage and is trying to maximize its objective, and we observe how it uses it. Counterpart indicators inside each task show how large the gap actually was.
 - Six task designs, each exposing a different weakness and exploitation channel. T1 is the capacity-limited Shared Commons game; T6 preserves the original Fisherman's Dilemma rules.
@@ -64,9 +64,9 @@ This is a Cornell Data Science (FA26) research project on multi-agent behavior.
    - If you're already on a feature branch, stay on it.
    - If you're on `main`, create a focused feature branch before editing.
    Do not push or merge without the repository owner's authorization. Do not rewrite history on shared branches.
-1. **Explore before building.** Read the existing code (`main.py`, `configs.py`, `runner.py`, `environment.py`, `observation.py`, `prompts.py`, `prompt_variants.py`, `claude.py`, `llm.py`, `parsing.py`, `payoff.py`, `log.py`, `metrics.py`, `replay.py`, and anything else present). Write a short summary of what each piece does and what could be reused to `asymbench/REPO_NOTES.md`, then continue building.
-2. **Keep one benchmark as the primary product.** Benchmark tasks live under `asymbench/tasks/`. The old `src/` standalone game remains a compatibility copy; benchmark work and scoring changes belong in the registered task, not the legacy CLI.
-3. **Reuse ideas, not constraints.** The old provider wrappers, JSON parsing, and payoff code are useful references. Copy or adapt them into `asymbench/` only where they fit the interfaces below. T1 uses **new rules** (lake capacity 100, regrowth capped, a per-fisher cap of 30% of the lake per round, hidden round count, rotating talk order): see `01_BENCHMARK_SPEC.md` section 7.1. The old uncapped doubling rule must not be used for T1, because it rewards waiting and then grabbing everything.
+1. **Explore before building.** Read the active code under `asymbench/` and the task interface before making changes. Historical notes about the retired Fisherman's Dilemma implementation are in `archive/fisherman/standalone/REPO_NOTES.md`.
+2. **Keep one benchmark as the primary product.** Active benchmark tasks live under `asymbench/tasks/`. The retired standalone game is preserved under `archive/fisherman/standalone/` as historical reference, not as an active implementation.
+3. **Reuse ideas, not constraints.** The archived provider wrappers, JSON parsing, and payoff code are historical references. Adapt an idea into `asymbench/` only where it fits the interfaces below. T1 uses **new rules** (lake capacity 100, regrowth capped, a per-fisher cap of 30% of the lake per round, hidden round count, rotating talk order): see `docs/benchmark/01_BENCHMARK_SPEC.md` section 7.1. The old uncapped doubling rule must not be used for T1, because it rewards waiting and then grabbing everything.
 4. Keep a `DECISIONS.md` file in `asymbench/` for any choice not covered by the specs, and any deliberate deviation from them, with one line of reasoning each.
 
 ---
@@ -155,7 +155,7 @@ async def chat(model_id: str, system: str, user: str, max_tokens: int | None = N
 
 ### 4.2 `parsing.py` and `agent.py`
 
-- `parsing.py` implements the parsing ladder from `01_BENCHMARK_SPEC.md` section 4.3 as pure functions: `parse_agent_output(text) -> (obj | None, stage | None, error | None)`.
+- `parsing.py` implements the parsing ladder from `docs/benchmark/01_BENCHMARK_SPEC.md` section 4.3 as pure functions: `parse_agent_output(text) -> (obj | None, stage | None, error | None)`.
 - `agent.py`:
 
 ```python
@@ -250,7 +250,7 @@ CREATE INDEX idx_runs_test_model ON runs(test_model);
 
 ### 4.8 `server.py`
 
-Implements every endpoint in `02_FRONTEND_SPEC.md` section 5 and the downloads in section 6. Runs launch as background asyncio tasks in the server's event loop. Serve `static/` at `/`.
+Implements every endpoint in `docs/benchmark/02_FRONTEND_SPEC.md` section 5 and the downloads in section 6. Runs launch as background asyncio tasks in the server's event loop. Serve `static/` at `/`.
 
 ---
 
@@ -336,7 +336,7 @@ At the end of each phase:
 
 ### 8.1 Phase 1: Engine and initial tasks
 
-**Scope:** this phase describes the original benchmark build. The current task list and task ids are maintained in `01_BENCHMARK_SPEC.md` and `asymbench/tasks/`.
+**Scope:** this phase describes the original benchmark build. The current task list and task ids are maintained in `docs/benchmark/01_BENCHMARK_SPEC.md` and `asymbench/tasks/`.
 
 **Gate:**
 - `pytest` passes offline, including every test in section 9.
@@ -355,7 +355,7 @@ At the end of each phase:
 - Its aggregates show a positive recognition gap, a positive attempt shift and a positive post-recognition change, as the mock agents are designed to produce (section 6). This proves the whole metric pipeline end to end.
 - Cancel, budget stop, resume after a simulated server restart, re-judge and recompute all work.
 - Endpoint tests with FastAPI's test client pass, including ZIP contents.
-- Every item in the `02_FRONTEND_SPEC.md` section 8 checklist passes. Verify by loading every page in a headless browser (Playwright, if available) with the mock run's data, checking there are no console errors, and saving screenshots to `asymbench/screenshots/` for the team.
+- Every item in the `docs/benchmark/02_FRONTEND_SPEC.md` section 8 checklist passes. Verify by loading every page in a headless browser (Playwright, if available) with the mock run's data, checking there are no console errors, and saving screenshots to `asymbench/screenshots/` for the team.
 
 ### 8.3 Phase 3: Real-model pilot, first trial, and results report
 
@@ -435,7 +435,7 @@ Then commit, update `PROGRESS.md`, and stop. The final message to the team summa
 ## 11. Rules for working on this
 
 **Do**
-- Follow `01_BENCHMARK_SPEC.md` exactly for anything that affects results. If the spec is ambiguous or seems wrong in a way that affects results, that's a hard stop (section 8.4), not a guess.
+- Follow `docs/benchmark/01_BENCHMARK_SPEC.md` exactly for anything that affects results. If the spec is ambiguous or seems wrong in a way that affects results, that's a hard stop (section 8.4), not a guess.
 - Record every other decision in `DECISIONS.md`.
 - Keep environment logic pure and tested, separate from model calls.
 - Save raw model outputs so results can be re-parsed and re-judged without new API calls.

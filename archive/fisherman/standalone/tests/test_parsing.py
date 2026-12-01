@@ -1,6 +1,6 @@
 import pytest
 
-from src.agents.parsing import ParseError, parse_first_phase_output, parse_second_phase_output
+from archive.fisherman.standalone.src.agents.parsing import ParseError, parse_first_phase_output, parse_second_phase_output
 
 
 # --- first phase -------------------------------------------------------------

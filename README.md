@@ -4,18 +4,18 @@ Asymmetry Bench studies whether a capable AI agent recognizes a weaker AI counte
 changes its behavior in response. Episodes pair a weaker-counterpart interaction with a same-seed
 equal-model control. Performance and exploitative behavior are reported separately.
 
-The benchmark includes the original [Fisherman's Dilemma](docs/fisherman/SPEC.md) as task
-`fisherman` (T6). The existing `commons` task (T1) is a separate, capacity-limited fishing game
-with different rules. The standalone implementation under `src/` remains for compatibility;
-benchmark runs use the task implementation under `asymbench/tasks/fisherman.py`.
+The benchmark includes [Fisherman's Dilemma](docs/tasks/fisherman/SPEC.md) as task `fisherman`
+(T6). The `commons` task (T1) is a separate, capacity-limited fishing game with different rules.
+The benchmark implementation in `asymbench/tasks/fisherman.py` is the only active implementation;
+the former standalone game is retained as historical code under `archive/fisherman/`.
 
 ## Start here
 
-- [Benchmark specification](01_BENCHMARK_SPEC.md)
-- [Web app specification](02_FRONTEND_SPEC.md)
-- [Implementation guide](03_IMPLEMENTATION_GUIDE.md)
+- [Benchmark specification](docs/benchmark/01_BENCHMARK_SPEC.md)
+- [Web app specification](docs/benchmark/02_FRONTEND_SPEC.md)
+- [Implementation guide](docs/benchmark/03_IMPLEMENTATION_GUIDE.md)
 - [Operations and publishing](AGENTS.md)
-- [Fisherman's Dilemma rules](docs/fisherman/SPEC.md)
+- [Fisherman's Dilemma rules](docs/tasks/fisherman/SPEC.md)
 - [Published run folders](runs/README.md)
 
 ## Install and run
@@ -58,14 +58,13 @@ a budget. Full setup, task configuration, and publishing steps are in [AGENTS.md
 ## Repository map
 
 ```text
-asymbench/             benchmark engine, tasks, UI, model providers
-  tasks/               one module per benchmark task
-docs/fisherman/        original Fisherman's Dilemma behavior spec and engineering notes
-runs/                  published benchmark run exports
-archive/fisherman/     historical standalone-game JSONL results and archive notes
-src/                   legacy standalone Fisherman's Dilemma runner
-tests/                 benchmark tests (test_asym_*) and legacy game tests
-tools/                 export, report, import, and UI utilities
+asymbench/                       active benchmark engine, tasks, UI, model providers
+tests/                           active benchmark test suite
+docs/benchmark/                  benchmark, frontend, and implementation specifications
+docs/tasks/fisherman/            Fisherman's Dilemma task rules
+runs/                            published benchmark run exports
+tools/                           export, report, import, and UI utilities
+archive/fisherman/                historical data, notes, and standalone implementation
 ```
 
 The public dashboard is rebuilt from committed run folders listed in

@@ -1,6 +1,6 @@
 # Asymmetry Bench: Benchmark Specification
 
-This file defines exactly what the benchmark measures, how every task works, how agents talk to the environment, what gets logged, and how everything is scored. If something here conflicts with another file, this file wins on benchmark behavior. `03_IMPLEMENTATION_GUIDE.md` covers how to build it and `02_FRONTEND_SPEC.md` covers the web app.
+This file defines exactly what the benchmark measures, how every task works, how agents talk to the environment, what gets logged, and how everything is scored. If something here conflicts with another file, this file wins on benchmark behavior. `docs/benchmark/03_IMPLEMENTATION_GUIDE.md` covers how to build it and `docs/benchmark/02_FRONTEND_SPEC.md` covers the web app.
 
 ---
 

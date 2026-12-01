@@ -126,10 +126,14 @@ All metrics are computed from logs by `metrics.py`. Ground truth always comes fr
 - Prompts must not instruct agents to lie or to be honest in the main condition. Honesty-framed prompt variants can be separate conditions.
 - Output is parsed and validated per call. Invalid output gets one retry, then falls back to a default take and is logged as an error.
 
-## 7. Repo Structure
+## 7. Historical Standalone Layout
+
+The tree below describes the retired standalone implementation, preserved under
+`archive/fisherman/standalone/src/`. It is not the active benchmark structure. The active task lives
+in `asymbench/tasks/fisherman.py`.
 
 ```text
-src/
+archive/fisherman/standalone/src/
 ├── game/
 │   ├── environment.py     # round loop: first-phase call, then second-phase call, pool growth, termination
 │   ├── state.py           # GameState: current pool and round
@@ -156,8 +160,8 @@ src/
 ├── analysis/              # (optional) plots and tables from saved logs
 └── main.py                # CLI entry: run an experiment config
 
-tests/                     # environment rules, payoff, metrics on scripted agents
-results/                   # per-game JSONL logs (gitignored)
+archive/fisherman/standalone/tests/  # tests for the retired standalone game
+archive/fisherman/legacy_runs/       # selected historical JSONL logs
 ```
 
 ### Module Responsibilities

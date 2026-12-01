@@ -1,27 +1,27 @@
 # Legacy Standalone Game: Implementation Notes
 
 This document records the repository's implementation boundaries. The game
-rules and experiment semantics are defined in [`SPEC.md`](SPEC.md). These notes describe the
-standalone compatibility implementation under `src/`. The benchmark task is implemented in
-`asymbench/tasks/fisherman.py` and follows `01_BENCHMARK_SPEC.md`.
+rules and experiment semantics are defined in [the archived game specification](../../../docs/tasks/fisherman/SPEC.md). These notes describe the
+standalone compatibility implementation under `archive/fisherman/standalone/src/`. The benchmark task is implemented in
+`asymbench/tasks/fisherman.py` and follows `docs/benchmark/01_BENCHMARK_SPEC.md`.
 
 ## Core boundaries
 
-- `src/game/environment.py` owns all ground truth and runs the two decision
+- `archive/fisherman/standalone/src/game/environment.py` owns all ground truth and runs the two decision
   phases. It resolves and scores only `final_take` values through
-  `src/game/payoff.py`.
-- Agents receive `Observation` objects from `src/information/observation.py`.
+  `archive/fisherman/standalone/src/game/payoff.py`.
+- Agents receive `Observation` objects from `archive/fisherman/standalone/src/information/observation.py`.
   The first observation contains prior rounds only. The second also contains
   every other agent's first announcement and the current agent's own first
   take and announcement. It never exposes another agent's actual take or
   revision choice.
-- `src/information/log.py` stores the full record as JSONL. Analysis reads
+- `archive/fisherman/standalone/src/information/log.py` stores the full record as JSONL. Analysis reads
   those saved records rather than live agent state.
-- `src/agents/llm.py` owns Ollama calls and phase-specific parsing/retries;
-  `src/agents/claude.py` supplies the Claude backend. Both use the same agent
+- `archive/fisherman/standalone/src/agents/llm.py` owns Ollama calls and phase-specific parsing/retries;
+  `archive/fisherman/standalone/src/agents/claude.py` supplies the Claude backend. Both use the same agent
   interface and prompt variants.
-- `src/experiments/configs.py` defines built-in lineups. The CLI and
-  `src/experiments/runner.py` apply run-level model, prompt, seed, and game
+- `archive/fisherman/standalone/src/experiments/configs.py` defines built-in lineups. The CLI and
+  `archive/fisherman/standalone/src/experiments/runner.py` apply run-level model, prompt, seed, and game
   parameter overrides.
 
 ## Invariants to preserve
@@ -41,8 +41,8 @@ standalone compatibility implementation under `src/`. The benchmark task is impl
 ## Running and extending
 
 Use `infocoop run --help` for legacy standalone terminal options. Add a condition in
-`src/experiments/configs.py` when the agent lineup or condition differs. Add a
-prompt wording in `src/agents/prompt_variants.py` when only the wording
+`archive/fisherman/standalone/src/experiments/configs.py` when the agent lineup or condition differs. Add a
+prompt wording in `archive/fisherman/standalone/src/agents/prompt_variants.py` when only the wording
 changes. Keep parameter changes in the CLI or `GameConfig` rather than
 embedding experiment-specific behavior in the environment.
 

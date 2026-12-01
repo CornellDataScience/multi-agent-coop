@@ -30,7 +30,7 @@ def _claude(**kwargs) -> dict:
     return {"type": "claude", **kwargs}
 
 
-_BASE = GameConfig()  # defaults from docs/fisherman/SPEC.md §3.2
+_BASE = GameConfig()  # defaults from docs/tasks/fisherman/SPEC.md §3.2
 
 
 def _build() -> dict[str, ExperimentConfig]:
@@ -41,7 +41,7 @@ def _build() -> dict[str, ExperimentConfig]:
         name="broadcast_unverified",
         game=_BASE,
         agent_specs=[_llm() for _ in range(_BASE.n_agents)],
-        seeds=list(range(20)),  # LLM: repeat to capture variance (docs/fisherman/SPEC.md §5)
+        seeds=list(range(20)),  # LLM: repeat to capture variance (docs/tasks/fisherman/SPEC.md §5)
     )
 
     # Claude API (needs ANTHROPIC_API_KEY; billed per request).

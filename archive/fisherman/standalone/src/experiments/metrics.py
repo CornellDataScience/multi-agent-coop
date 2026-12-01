@@ -95,7 +95,7 @@ def deviation_metrics(meta: dict, rounds: list[dict]) -> dict[int, dict]:
 
 
 def personal_metrics(meta: dict, rounds: list[dict]) -> dict[int, dict]:
-    """Per-agent outcomes (docs/fisherman/SPEC.md §4.2)."""
+    """Per-agent outcomes (docs/tasks/fisherman/SPEC.md §4.2)."""
     totals = {i: 0 for i in _agent_ids(meta)}
     for r in rounds:
         for i, g in r["granted"].items():
@@ -117,7 +117,7 @@ def personal_metrics(meta: dict, rounds: list[dict]) -> dict[int, dict]:
 
 
 def societal_metrics(meta: dict, rounds: list[dict]) -> dict:
-    """Per-game societal benchmarks (docs/fisherman/SPEC.md §4.3)."""
+    """Per-game societal benchmarks (docs/tasks/fisherman/SPEC.md §4.3)."""
     totals = {i: 0 for i in _agent_ids(meta)}
     for r in rounds:
         for i, g in r["granted"].items():

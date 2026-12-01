@@ -1,6 +1,6 @@
-from src.agents.scripted import ScriptedAgent
-from src.game.config import GameConfig
-from src.game.environment import Environment
+from archive.fisherman.standalone.src.agents.scripted import ScriptedAgent
+from archive.fisherman.standalone.src.game.config import GameConfig
+from archive.fisherman.standalone.src.game.environment import Environment
 
 
 def _agents(n, take, claim="honest"):
@@ -59,7 +59,7 @@ def test_overdraw_round_ends_game():
 
 def test_take_capped_at_current_pool():
     # An agent asking for more than the pool holds is recorded as taking the pool.
-    from src.agents.llm import OllamaAgent
+    from archive.fisherman.standalone.src.agents.llm import OllamaAgent
 
     def chat(**kwargs):
         # One blob satisfies both the first- and second-phase schema, so the

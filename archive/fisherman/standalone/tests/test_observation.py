@@ -1,9 +1,9 @@
 from dataclasses import fields
 
-from src.agents.scripted import ScriptedAgent
-from src.game.config import GameConfig
-from src.game.environment import Environment
-from src.information.observation import (
+from archive.fisherman.standalone.src.agents.scripted import ScriptedAgent
+from archive.fisherman.standalone.src.game.config import GameConfig
+from archive.fisherman.standalone.src.game.environment import Environment
+from archive.fisherman.standalone.src.information.observation import (
     Observation,
     build_first_observation,
     build_second_observation,

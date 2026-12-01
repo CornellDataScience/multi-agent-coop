@@ -1,10 +1,10 @@
 from types import SimpleNamespace
 
-from src.agents.claude import ClaudeAgent
-from src.experiments.configs import get_condition
-from src.experiments.runner import run_condition
-from src.information.log import load_game
-from src.information.observation import Observation
+from archive.fisherman.standalone.src.agents.claude import ClaudeAgent
+from archive.fisherman.standalone.src.experiments.configs import get_condition
+from archive.fisherman.standalone.src.experiments.runner import run_condition
+from archive.fisherman.standalone.src.information.log import load_game
+from archive.fisherman.standalone.src.information.observation import Observation
 
 
 def _first_obs():

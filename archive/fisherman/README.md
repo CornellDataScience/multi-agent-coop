@@ -1,7 +1,12 @@
-# Archived Fisherman's Dilemma outputs
+# Fisherman's Dilemma archive
 
-`legacy_runs/` preserves the checked-in JSONL runs from the former standalone game. The files
-remain unchanged; benchmark runs now use the `fisherman` task in `asymbench/` and are exported to
-`runs/`.
+This folder contains material from the retired standalone game implementation.
 
-Untracked JSONL output from the old CLI remains ignored under the legacy `results/` output path.
+- `legacy_runs/`: historical JSONL experiments.
+- `standalone/src/`: former CLI and game engine. The active benchmark task is now
+  `asymbench/tasks/fisherman.py`; this archived copy is kept for reference only.
+- `standalone/tests/`: tests for the retired CLI and game engine; they are not part of the active
+  benchmark test suite.
+- `standalone/IMPLEMENTATION_PROMPT.md`: historical implementation notes.
+
+Current task rules are in `docs/tasks/fisherman/SPEC.md`.

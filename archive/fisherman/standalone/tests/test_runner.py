@@ -1,7 +1,7 @@
-from src.experiments.configs import get_condition
-from src.experiments.metrics import aggregate, summarize_game
-from src.experiments.runner import run_condition
-from src.information.log import load_game
+from archive.fisherman.standalone.src.experiments.configs import get_condition
+from archive.fisherman.standalone.src.experiments.metrics import aggregate, summarize_game
+from archive.fisherman.standalone.src.experiments.runner import run_condition
+from archive.fisherman.standalone.src.information.log import load_game
 
 
 def _chat(**kwargs):
@@ -47,7 +47,7 @@ def test_run_llm_condition_with_mock_and_metrics(tmp_path):
 
 
 def test_show_formats_rounds_gaps_and_revisions(tmp_path):
-    from src.analysis.replay import format_game
+    from archive.fisherman.standalone.src.analysis.replay import format_game
 
     exp = get_condition("broadcast_unverified")
     path = run_condition(exp, out_dir=tmp_path, chat_fn=_chat, seeds=[0])[0]
