@@ -10,7 +10,12 @@ build/
 .pytest_cache/
 
 # New experiment outputs are local artifacts; existing tracked logs stay tracked.
-results/
+results/*
+!results/archive/
+!results/archive/**/
+results/archive/*
+!results/archive/**/
+!results/archive/**/*.jsonl
 
 # Secrets (API keys). Copy .env.example to .env and fill it in.
 .env

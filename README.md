@@ -7,7 +7,7 @@ An N-agent repeated common-pool resource game for studying whether LLM agents'
 objectives, and how that affects individual and collective outcomes.
 
 - Full behavioral spec: [`specs.md`](specs.md)
-- Engineering contract / design decisions: [`IMPLEMENTATION_PROMPT.md`](IMPLEMENTATION_PROMPT.md)
+- Engineering contract / design decisions: [`docs/IMPLEMENTATION_PROMPT.md`](docs/IMPLEMENTATION_PROMPT.md)
 
 Each round has two decision stages. First, each agent simultaneously makes a
 public announcement and a private take; that first take is uncounted and does
@@ -179,7 +179,7 @@ src/
 ├── experiments/   # configs (conditions), runner, metrics
 └── main.py        # CLI
 tests/             # environment, payoff, metrics, observation, parsing, llm, claude, runner
-results/           # per-game JSONL (gitignored)
+results/           # per-game JSONL; archived checked-in runs are under archive/
 ```
 
 ## Tests
