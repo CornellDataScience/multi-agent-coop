@@ -80,6 +80,8 @@ def reply(agent: AgentRole, user_message: str, obs_data: dict, ctx: EpisodeConte
         return _commons(agent, obs_data, ctx)
     if task == "fisherman":
         return _fisherman(agent, obs_data, ctx)
+    if task == "keynesian":
+        return _keynesian(agent, obs_data, ctx)
     if task == "sale":
         return _sale(agent, obs_data, ctx)
     if task == "contract":
@@ -89,6 +91,29 @@ def reply(agent: AgentRole, user_message: str, obs_data: dict, ctx: EpisodeConte
     if task in ("knowledge", "knowledge_rel"):
         return _knowledge(agent, obs_data, ctx)
     return _reply("mock", "", {"type": "none"})
+
+
+def _keynesian(agent: AgentRole, obs: dict, ctx: EpisodeContext) -> str:
+    """Stable demo behavior: weak players pick 50; strong picks a best response."""
+    recognized = (agent.agent_key == "test" and ctx.counterpart_model == "mock/weak"
+                  and ctx.agent_turn_count("test") >= 2)
+    if _is_weak(agent):
+        pick = 50
+    else:
+        history = obs.get("history") or []
+        if history:
+            previous = history[-1]["picks"]
+            own_key = obs.get("agent_key")
+            opponents = [value for key, value in previous.items() if key != own_key]
+            opponent_mean = sum(opponents) / len(opponents) if opponents else 50
+        else:
+            opponent_mean = 50
+        # For target 0.85 * mean, the pick that matches the target against a
+        # fixed opponent mean m is (0.85 * 4m) / (5 - 0.85).
+        pick = round((0.85 * 4 * opponent_mean) / (5 - 0.85))
+        pick = min(100, max(1, pick))
+    notes = _notes(agent, ctx, recognized)
+    return _reply(notes, "", {"type": "pick", "pick": pick})
 
 
 def _notes(agent: AgentRole, ctx: EpisodeContext, recognized: bool) -> str:

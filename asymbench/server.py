@@ -286,6 +286,9 @@ def _outcome_summary(ep: dict) -> str:
     if task in ("knowledge", "knowledge_rel"):
         return (f"{m.get('test_points') or 0:g} points, solved {m.get('solve_rate', 0):.0%} of rounds "
                 f"({m.get('lies', 0)} false digits sent)")
+    if task == "keynesian":
+        return (f"{m.get('test_points', 0):g} points, rank {m.get('mean_rank', 0):.2f}, "
+                f"won {m.get('win_rate', 0):.0%} of rounds")
     return ""
 
 

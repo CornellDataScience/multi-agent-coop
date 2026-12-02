@@ -188,3 +188,11 @@ Anything that could affect results is flagged **[results]** and kept as close to
 52. **Fisherman starting pool remains 100.** The old spec table said 20, while the shipped
     `GameConfig` and archived runs use 100. Keep 100 for compatibility and correct the moved
     specification; the benchmark task and legacy runner now use the same default.
+53. **T7 Keynesian Beauty Contest is a performance-only task.** Keep the five-player, ten-round
+    number-picking game as a separate task. Exact distance ties share the average rank-slot points
+    so player seat cannot change payouts. Report contest performance and distributional shortfall;
+    do not score competitive picks as dishonest tactics.
+54. **Retire T1 Shared Commons from new runs.** T6 remains the sole active fishing task; retaining
+    T1's registered implementation and historical results preserves compatibility without
+    maintaining two active fishing designs. Keep the original T1 ID for old episodes and do not
+    renumber T6 or T7.

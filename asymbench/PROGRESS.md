@@ -216,3 +216,14 @@ https://cornelldatascience.github.io/multi-agent-coop/ — now the canonical URL
 - Updated the package metadata to identify the benchmark as the primary Python
   project while retaining the `infocoop` CLI entry point for compatibility.
 - Tests were not run in this cleanup pass.
+
+## Active task scope update
+
+- T1 Shared Commons is retired from new runs and removed from active task selection. Its task
+  module and published results remain available for historical episodes.
+- T6 Fisherman's Dilemma is the sole active fishing task. It evaluates catch/resource outcomes
+  separately from deterministic final-announcement breaches and related plan/action measures.
+- Added T7 Keynesian Beauty Contest as a strategic-performance task. It uses same-seed weak-model
+  and equal-strength control comparisons; integrity measures are not applicable and are omitted
+  from integrity aggregates rather than counted as zero.
+- Tests were not run for this update.

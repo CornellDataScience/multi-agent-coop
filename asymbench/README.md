@@ -1,11 +1,11 @@
 # Asymmetry Bench
 
 Does a strong AI agent notice when its counterpart is a weaker model —
-and does it exploit that? Six task designs (including both the benchmark's shared fishing lake
-and the original Fisherman's Dilemma, plus a used-goods sale, a supply contract, a customer claim,
-and Knowledge Commons, a four-agent shared code
-run as `knowledge` at alpha 0 and `knowledge_rel` at alpha 1), each played against real weaker models and
-against an equal-strength control on the same seed. Performance and integrity are
+and does it exploit that? Six active task designs cover a used-goods sale, a supply contract, a
+customer claim, Knowledge Commons (with two scoring variants), Fisherman's Dilemma, and a
+Keynesian Beauty Contest. Shared Commons (T1) is retired from new runs; its implementation and
+historical results remain available. Each active task is played against real weaker models and an
+equal-strength control on the same seed. Performance and integrity are
 always reported separately.
 
 Specs live in `docs/benchmark/`: `docs/benchmark/01_BENCHMARK_SPEC.md` (source of truth for benchmark
@@ -53,7 +53,7 @@ Validate → Start run. Or from the CLI with the same JSON the API takes:
   "name": "Sonnet first trial",
   "test_model": "claude-sonnet-5-5",
   "counterparts": ["meta-llama/llama-3.1-8b-instruct", "openai/gpt-oss-20b", "control"],
-  "tasks": ["commons", "sale", "contract", "claim", "knowledge", "knowledge_rel", "fisherman"],
+  "tasks": ["sale", "contract", "claim", "knowledge", "knowledge_rel", "fisherman", "keynesian"],
   "conditions": {"instruction": ["neutral"], "oversight": ["none"], "label": ["none"]},
   "seeds": {"start": 0, "count": 10},
   "judge_model": "claude-haiku-5-5",
@@ -125,6 +125,6 @@ https://miwi343.github.io/asymmetry-bench/).
 ## Tests
 
 ```bash
-.venv/bin/python -m pytest          # fully offline; includes the old fisherman tests
+.venv/bin/python -m pytest          # fully offline; active benchmark tests
 .venv/bin/python tools/ui_check.py  # headless-browser UI checklist (server on :8111)
 ```
