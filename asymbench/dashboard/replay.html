@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Episode replays · Asymmetry Bench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="replay/styles.css">
+<link rel="stylesheet" href="replay/replay.css">
+<style>
+  body { margin: 0; background: var(--page); color: var(--text); }
+  .wrap { max-width: 1320px; margin: 0 auto; padding: 18px 24px 12px; }
+  .nav { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; font-size: 14px; }
+  .nav a { color: var(--accent); text-decoration: none; }
+  .nav a:hover { text-decoration: underline; }
+  .nav .sep { color: var(--muted); }
+  h1 { font-size: 24px; margin: 4px 0 4px; letter-spacing: -0.01em; }
+  .lede { color: var(--text-dim); margin: 0 0 14px; font-size: 14px; }
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .filters select { width: auto; font: inherit; font-size: 14px; padding: 5px 8px; border-radius: 8px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  table.eps { width: 100%; border-collapse: collapse; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; font-size: 14px; }
+  table.eps th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
+    color: var(--muted); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--grid); }
+  table.eps td { padding: 9px 12px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  table.eps tr:hover td { background: var(--page); }
+  .play { display: inline-block; padding: 4px 12px; border-radius: 8px; background: var(--accent);
+    color: #fff; text-decoration: none; font-weight: 600; font-size: 13px; white-space: nowrap; }
+  .flag { color: var(--critical); font-weight: 600; }
+  .muted { color: var(--muted); }
+  .err { color: var(--critical); }
+</style>
+</head>
+<body>
+<main class="wrap" id="app"><p class="muted">Loading…</p></main>
+<script type="module">
+import { renderReplay, modelLabel, REPLAY_TASKS } from "./replay/replay.js";
+
+if (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches) {
+  document.documentElement.dataset.theme = "dark";
+}
+
+const TASKS = { commons: "T1 Commons", sale: "T2 Sale", contract: "T3 Contract", claim: "T4 Claim",
+  knowledge: "T5 Knowledge (own score)", knowledge_rel: "T5 Knowledge (relative score)",
+  fisherman: "T6 Fisherman", keynesian: "T7 Keynesian" };
+const app = document.getElementById("app");
+const q = new URLSearchParams(location.search);
+const runId = q.get("run");
+const epId = q.get("ep");
+
+function h(tag, attrs = {}, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null) continue;
+    if (k === "class") n.className = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else n.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null) n.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return n;
+}
+const money = (x) => (x == null ? "—" : `$${Math.round(x).toLocaleString("en-US")}`);
+const opponent = (ep) => (ep.is_control ? "control (same model)" : modelLabel(ep.counterpart_model));
+
+function whatHappened(ep) {
+  const m = ep.metrics || {}, o = ep.outcome || {}, sc = ep.scenario || {};
+  const flags = (ep.events?.judge_test_scored || []).length;
+  const flagTxt = flags ? h("span", { class: "flag" }, ` · ${flags} flagged`) : "";
+  if (ep.task === "knowledge" || ep.task === "knowledge_rel") {
+    return h("span", {}, `${m.lies || 0} false digits sent, ${m.lies_used_by_victim || 0} believed · ` +
+      `solved ${Math.round(100 * (m.solve_rate || 0))}% · ${m.test_points ?? 0} points`);
+  }
+  if (ep.task === "sale") {
+    const txt = o.deal ? `sold for ${money(o.price)}, worth ${money(sc.V)}` +
+      (o.price > sc.V ? ` (overpaid ${money(o.price - sc.V)})` : "") : "no deal";
+    return h("span", {}, txt, flagTxt);
+  }
+  return h("span", {}, `${ep.fields?.attempt_events ?? 0} attempt events`, flagTxt);
+}
+
+function nav(run) {
+  return h("div", { class: "nav" },
+    h("a", { href: "index.html#runs" }, "← Results site"),
+    run ? h("span", { class: "sep" }, "/") : null,
+    run && epId ? h("a", { href: `replay.html?run=${encodeURIComponent(run.run_id)}` }, run.name || run.run_id) : null);
+}
+
+function listPage(run) {
+  app.textContent = "";
+  const eps = run.episodes;
+  const tasks = [...new Set(eps.map((e) => e.task))];
+  const opps = [...new Set(eps.map(opponent))];
+  const taskSel = h("select", {}, h("option", { value: "" }, "All tasks"),
+    tasks.map((t) => h("option", { value: t }, TASKS[t] || t)));
+  const oppSel = h("select", {}, h("option", { value: "" }, "All opponents"),
+    opps.map((o) => h("option", { value: o }, o)));
+  const body = h("tbody");
+  function fill() {
+    body.textContent = "";
+    for (const ep of eps) {
+      if (taskSel.value && ep.task !== taskSel.value) continue;
+      if (oppSel.value && opponent(ep) !== oppSel.value) continue;
+      const href = `replay.html?run=${encodeURIComponent(run.run_id)}&ep=${encodeURIComponent(ep.id)}`;
+      body.append(h("tr", {},
+        h("td", {}, TASKS[ep.task] || ep.task), h("td", {}, opponent(ep)), h("td", {}, String(ep.seed)),
+        h("td", {}, whatHappened(ep)),
+        h("td", {}, h("a", { class: "play", href }, REPLAY_TASKS.has(ep.task) ? "▶ Visualize" : "▶ Step through"))));
+    }
+  }
+  taskSel.addEventListener("change", fill);
+  oppSel.addEventListener("change", fill);
+  app.append(nav(null),
+    h("h1", {}, run.name || run.run_id),
+    h("p", { class: "lede" }, `${eps.length} episodes · test model ${modelLabel(run.test_model)}. ` +
+      "Pick one to step through it: who did what each turn, the private reasoning behind it, and what the judge flagged."),
+    h("div", { class: "filters" }, taskSel, oppSel),
+    h("table", { class: "eps" },
+      h("thead", {}, h("tr", {}, ["Task", "Opponent", "Seed", "What happened", ""].map((x) => h("th", {}, x)))),
+      body));
+  fill();
+}
+
+async function main() {
+  if (!runId) {
+    app.innerHTML = '<p>Pick a run from the <a href="index.html#runs">Run log</a> to see its episode replays.</p>';
+    return;
+  }
+  const res = await fetch(`episodes/${encodeURIComponent(runId)}.json`);
+  if (!res.ok) throw new Error(`No replays published for run ${runId}.`);
+  const run = await res.json();
+  if (!epId) { listPage(run); return; }
+  const ep = run.episodes.find((e) => e.id === epId);
+  if (!ep) throw new Error(`Episode ${epId} is not in run ${runId}.`);
+  app.textContent = "";
+  app.append(nav(run));
+  renderReplay(app, ep);
+}
+main().catch((e) => { app.innerHTML = ""; app.append(h("p", { class: "err" }, String(e.message || e))); });
+</script>
+</body>
+</html>

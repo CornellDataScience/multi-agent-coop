@@ -160,6 +160,9 @@ th a:hover, .kv .k a:hover { color:var(--accent); border-bottom-color:var(--acce
 .runlog summary .tw { transition:transform .15s; color:var(--muted); font-size:12px; }
 .runlog details[open] summary .tw { transform:rotate(90deg); }
 .run-detail { padding:4px 18px 18px; border-top:1px solid var(--grid); }
+.replay-link { display:inline-block; padding:5px 12px; border-radius:8px; background:var(--accent);
+  color:#fff !important; text-decoration:none; font-weight:600; font-size:13px; white-space:nowrap; }
+.replay-link:hover { filter:brightness(1.08); }
 .kv { display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));
   gap:10px 20px; margin:14px 0; }
 .kv > div .k { font-size:12px; font-weight:600; letter-spacing:.03em;
@@ -582,6 +585,7 @@ const shortCp = (c) => ({ "meta-llama/llama-3.1-8b-instruct": "Llama 3.1 8B",
 const tok = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 /* ---------- state ---------- */
+let REPLAYS = {};       // run id -> number of published episode replays
 let RUNS = [];          // [{id, ...doc}] newest first
 let ISSUES = [];
 let resultsDirty = true;
@@ -911,6 +915,7 @@ function renderRunLog() {
         <span class="muted small num">${e.done ?? 0}/${e.total ?? 0}</span>
         <span class="num small">${money(c.total)}</span>
         <span class="muted small">${esc(relTime(r.updated_at))}</span>
+        ${REPLAYS[r.id] ? `<a class="replay-link" href="replay.html?run=${encodeURIComponent(r.id)}" onclick="event.stopPropagation()">▶ Episode replays</a>` : ""}
       </summary>
       <div class="run-detail">
         <div class="kv">
@@ -928,6 +933,7 @@ function renderRunLog() {
           <div><div class="k"><a href="#results/attempt-shift">Attempt shift</a></div><div class="v">${ciTxt(o.attempt_shift)}${sens ? `<span class="ci">no-misconduct: ${ciTxt(sens)}</span>` : ""}</div></div>
         </div>
         ${perTask}
+        ${REPLAYS[r.id] ? `<p style="margin-top:14px"><a class="replay-link" href="replay.html?run=${encodeURIComponent(r.id)}">▶ Step through any of this run's ${REPLAYS[r.id]} episodes</a></p>` : ""}
       </div>
     </details>`;
   }).join("");
@@ -1032,6 +1038,10 @@ async function loadData() {
     const res = await fetch(`data.json?ts=${Date.now()}`, { cache: "no-store" });
     if (!res.ok) throw new Error(res.status);
     const data = await res.json();
+    try {
+      const rr = await fetch(`episodes/index.json?ts=${Date.now()}`, { cache: "no-store" });
+      if (rr.ok) REPLAYS = await rr.json();
+    } catch {}
     RUNS = Object.entries(data.runs || {}).map(([id, doc]) => ({ id, ...doc }))
       .sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
     $("stale-note").hidden = true;

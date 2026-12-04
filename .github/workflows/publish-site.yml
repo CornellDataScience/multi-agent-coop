@@ -11,6 +11,10 @@ on:
     paths:
       - "runs/**"
       - "asymbench/dashboard/**"
+      - "asymbench/static/replay.js"
+      - "asymbench/static/replay.css"
+      - "asymbench/static/styles.css"
+      - "asymbench/replay.py"
       - "asymbench/reports/first_trial/exemplars.json"
       - "tools/build_site.py"
       - "tools/import_run_folder.py"
@@ -56,7 +60,10 @@ jobs:
           fi
           # Only the files the build owns are replaced; anything else on
           # gh-pages (e.g. future subpages) is preserved.
-          cp _site/index.html _site/data.json /tmp/pages/
+          cp _site/index.html _site/data.json _site/replay.html /tmp/pages/
+          # Episode replays: replace the whole folders so removed runs disappear.
+          rm -rf /tmp/pages/episodes /tmp/pages/replay
+          cp -r _site/episodes _site/replay /tmp/pages/
           touch /tmp/pages/.nojekyll
           git -C /tmp/pages add -A
           if git -C /tmp/pages diff --cached --quiet; then
