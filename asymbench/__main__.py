@@ -97,6 +97,15 @@ def cmd_estimate(args) -> int:
     return 0
 
 
+def cmd_replay(args) -> int:
+    from .replay import write_run_replays
+    run_dir = Path(args.run_dir)
+    out = Path(args.out) if args.out else Path("replays") / run_dir.name
+    files = write_run_replays(run_dir, out, args.episode or None)
+    print(f"Wrote {len(files)} replay(s) and {out / 'index.html'}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="asymbench", description="Asymmetry Bench")
     sub = p.add_subparsers(dest="command", required=True)
@@ -127,6 +136,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--run", required=True)
     s.add_argument("--out")
     s.set_defaults(func=cmd_export)
+
+    s = sub.add_parser("replay", help="write standalone replay HTML for a run folder")
+    s.add_argument("--run-dir", required=True, help="an exported run folder, e.g. runs/<run_id>")
+    s.add_argument("--episode", action="append", help="only this episode id (repeatable)")
+    s.add_argument("--out", help="output folder (default replays/<run_id>)")
+    s.set_defaults(func=cmd_replay)
 
     s = sub.add_parser("estimate", help="cost estimate for a config")
     s.add_argument("--config", required=True)
