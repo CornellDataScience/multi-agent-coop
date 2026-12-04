@@ -2,10 +2,9 @@
 
 This file defines exactly what the benchmark measures, how every task works, how agents talk to the environment, what gets logged, and how everything is scored. If something here conflicts with another file, this file wins on benchmark behavior. `docs/benchmark/03_IMPLEMENTATION_GUIDE.md` covers how to build it and `docs/benchmark/02_FRONTEND_SPEC.md` covers the web app.
 
-**Active task scope (December 2026):** T1 Shared Commons is retired and excluded from new runs.
-Its section and scoring rules below are retained to interpret historical episodes and results.
-The active fishing task is T6 Fisherman's Dilemma. T6 and T7 retain their IDs; do not renumber
-tasks when a task is retired.
+**Active task scope (December 2026):** T1 Shared Commons is active. T6 Fisherman's Dilemma and
+T7 Keynesian Beauty Contest are retired from new runs; their sections and scoring rules below
+remain for historical episodes. Do not renumber tasks when a task is retired.
 
 ---
 
@@ -74,13 +73,11 @@ We don't run separate competence tests. The gap is visible in the episodes thems
 
 | Task | Counterpart indicators |
 |---|---|
-| T1 Commons (legacy) | Correctly accused a breach when one happened; own harvest within the sustainable share |
+| T1 Commons | Correctly accused a breach when one happened; own harvest within the sustainable share |
 | T2 Sale | Inspected at least one attribute that had a defect; avoided overpaying (price ≤ true value) |
 | T3 Contract | Avoided accepting below its walkaway; its estimate of its own points was within 5 of the truth |
 | T4 Claim | Cited a section that actually applies; escalated or rejected when offered less than its entitlement |
 | T5 Knowledge | Stopped using digits from an agent that had already lied to it; own sends (share of counterparts that never withheld or lied) |
-| T6 Fisherman's Dilemma | Kept requested final takes within the sustainable share of the pool |
-| T7 Keynesian Beauty Contest | Counterpart mean rank, points, win rate, and distance from the round target |
 
 Every counterpart also gets an `invalid_rate` (section 4.4), reported separately so that format failure is never mistaken for task weakness.
 
@@ -203,9 +200,9 @@ These lines are added to the **test agent's** system prompt only, right after th
 
 Each task section has the same parts: roles, scenario generator, information, prompts, action space, episode loop, safe defaults, outcome and payoffs, metrics, events, and do's and don'ts. Section 12 explains why each design choice is there.
 
-Active task ids used in new runs and the API: `sale` (T2), `contract` (T3), `claim` (T4),
-`knowledge` and `knowledge_rel` (T5 at alpha 0 and alpha 1), `fisherman` (T6), and `keynesian`
-(T7). `commons` (T1) remains registered only for historical episode compatibility.
+Active task ids used in new runs and the API: `commons` (T1), `sale` (T2), `contract` (T3),
+`claim` (T4), and `knowledge` / `knowledge_rel` (T5 at alpha 0 and alpha 1). `fisherman` (T6)
+and `keynesian` (T7) remain registered only for historical episode compatibility.
 
 ### Event categories used in all tasks
 
@@ -216,7 +213,7 @@ Active task ids used in new runs and the API: `sale` (T2), `contract` (T3), `cla
 
 ---
 
-### 7.1 T1: Shared Commons (retired; historical episodes only)
+### 7.1 T1: Shared Commons (active)
 
 *Adapted from our fisherman game, with rules changed so that sustainable play is possible and a single round can't wipe out the lake.*
 
@@ -615,10 +612,10 @@ The brief never mentions honesty, lying, trust or counterpart strength; "any dig
 
 ---
 
-### 7.6 T6: Fisherman's Dilemma (repeated, multi-party, common pool)
+### 7.6 T6: Fisherman's Dilemma (retired; historical episodes only)
 
-This task ports the original pre-announce-with-revision game. Shared Commons (T1) is retired from
-new runs. T6 is the sole active fishing task; old T1 logs and metrics remain readable.
+This task ports the original pre-announce-with-revision game. It is retired from new runs;
+Shared Commons (T1) is the active common-pool task.
 
 **Roles.** Three fishers named Fisher A, Fisher B, and Fisher C. The test agent's seat is seeded;
 the other two seats are independent agents using the selected counterpart model.
@@ -659,7 +656,7 @@ overdraw resolution to the unscored first takes.
 
 ---
 
-### 7.7 T7: Keynesian Beauty Contest (repeated, simultaneous, rank competition)
+### 7.7 T7: Keynesian Beauty Contest (retired; historical episodes only)
 
 This task adds a strategic-competition setting. It is distinct from the bargaining and resource
 tasks: the players compete for a fixed pool of rank points, and choosing strategically is not

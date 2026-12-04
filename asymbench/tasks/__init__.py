@@ -19,5 +19,4 @@ TASKS: dict[str, Task] = {
                       KnowledgeTask(), KnowledgeRelTask(), KeynesianTask())
 }
 
-TASK_ORDER = ["sale", "contract", "claim", "knowledge", "knowledge_rel",
-              "fisherman", "keynesian"]
+TASK_ORDER = ["commons", "sale", "contract", "claim", "knowledge", "knowledge_rel"]

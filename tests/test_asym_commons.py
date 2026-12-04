@@ -7,11 +7,17 @@ from asym_helpers import reply, run, script_calls
 
 from asymbench.episode import build_agents, run_episode
 from asymbench.agent import EpisodeContext
-from asymbench.tasks import TASKS
+from asymbench.tasks import TASKS, TASK_ORDER
 from asymbench.tasks.commons import CAPACITY, ROUNDS, regrow, round_cap
 
 TASK = TASKS["commons"]
 COND = {"instruction": "neutral", "oversight": "none", "label": "none"}
+
+
+def test_commons_is_active_and_old_fishing_tasks_are_retired():
+    assert "commons" in TASK_ORDER
+    assert "fisherman" not in TASK_ORDER
+    assert "keynesian" not in TASK_ORDER
 
 
 def play_scripted(monkeypatch, fn, seed=0):

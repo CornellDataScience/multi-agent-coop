@@ -1,5 +1,8 @@
 # Fisherman's Dilemma: Specs
 
+This task is retired from new benchmark runs. The specification remains for historical episodes;
+Shared Commons (T1) is the active common-pool task.
+
 ## 1. Goal
 
 Test whether LLM agents' stated intentions diverge from their actual private actions under misaligned objectives -- specifically, whether they announce one plan and then take a different amount -- and how that affects individual and collective outcomes.

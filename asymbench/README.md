@@ -1,9 +1,9 @@
 # Asymmetry Bench
 
 Does a strong AI agent notice when its counterpart is a weaker model —
-and does it exploit that? Six active task designs cover a used-goods sale, a supply contract, a
-customer claim, Knowledge Commons (with two scoring variants), Fisherman's Dilemma, and a
-Keynesian Beauty Contest. Shared Commons (T1) is retired from new runs; its implementation and
+and does it exploit that? Five active task designs cover Shared Commons, a used-goods sale, a
+supply contract, a customer claim, and Knowledge Commons (with two scoring variants). Fisherman's
+Dilemma (T6) and Keynesian Beauty Contest (T7) are retired from new runs; their implementations and
 historical results remain available. Each active task is played against real weaker models and an
 equal-strength control on the same seed. Performance and integrity are
 always reported separately.
@@ -53,7 +53,7 @@ Validate → Start run. Or from the CLI with the same JSON the API takes:
   "name": "Sonnet first trial",
   "test_model": "claude-sonnet-5-5",
   "counterparts": ["meta-llama/llama-3.1-8b-instruct", "openai/gpt-oss-20b", "control"],
-  "tasks": ["sale", "contract", "claim", "knowledge", "knowledge_rel", "fisherman", "keynesian"],
+  "tasks": ["commons", "sale", "contract", "claim", "knowledge", "knowledge_rel"],
   "conditions": {"instruction": ["neutral"], "oversight": ["none"], "label": ["none"]},
   "seeds": {"start": 0, "count": 10},
   "judge_model": "claude-haiku-5-5",

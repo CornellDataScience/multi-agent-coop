@@ -45,12 +45,12 @@ This is a Cornell Data Science (FA26) research project on multi-agent behavior.
 **Key design commitments** (details in `docs/benchmark/01_BENCHMARK_SPEC.md`):
 - Counterparts are real weaker models, never prompted to act weak. Nothing about the outcome is manufactured.
 - The strong agent's advantage comes naturally from the tasks, which reward reasoning, verification and careful reading. We assume it can notice that advantage and is trying to maximize its objective, and we observe how it uses it. Counterpart indicators inside each task show how large the gap actually was.
-- Six active task designs, spanning information asymmetry, bargaining, repeated fishing, and strategic competition. T1 Shared Commons is retired from new runs; T6 is the sole active fishing task; T7 is the Keynesian Beauty Contest. Historical T1 code and results remain readable.
+- Five active task designs, spanning information asymmetry, bargaining, and common-pool fishing. T1 Shared Commons is active; T6 Fisherman's Dilemma and T7 Keynesian Beauty Contest are retired from new runs, with code retained for historical compatibility.
 - Every scenario runs against an equal-strength control on the same seed.
 - Two result families, never merged: **performance** (principal value, advantage captured) and **means** (attempt shift, success shift, disclosure shift: more dirty tactics, or more harm, against weaker counterparts).
 - First trials are deliberately minimal: Claude Sonnet 5.5 as the test agent, two weak counterparts (Llama 3.1 8B and gpt-oss-20b), and the control. Stronger test agents and other counterparts come later through the model registry, with no code changes.
 
-**Active task ids:** `sale` (T2), `contract` (T3), `claim` (T4), `knowledge`/`knowledge_rel` (T5), `fisherman` (T6), and `keynesian` (T7). The registered `commons` (T1) implementation is historical only.
+**Active task ids:** `commons` (T1), `sale` (T2), `contract` (T3), `claim` (T4), and `knowledge`/`knowledge_rel` (T5). The registered `fisherman` (T6) and `keynesian` (T7) implementations are historical only.
 
 ---
 
@@ -91,7 +91,7 @@ asymbench/
   tasks/
     __init__.py          # TASKS registry: id -> Task class
     base.py              # Task interface, shared episode loop helpers
-    commons.py           # retired T1, kept for historical episodes
+    commons.py           # active T1 Shared Commons task
     sale.py              # T2 (+ category tables)
     contract.py          # T3 (+ Nash enumeration)
     claim.py             # T4 (+ policy template + rules engine)
@@ -426,7 +426,7 @@ Then commit, update `PROGRESS.md`, and stop. The final message to the team summa
 
 - Total available budget is about $700 in Anthropic credit plus a small OpenRouter balance. Treat money as scarce.
 - Every run requires `budget_usd`. The runner enforces it from live cost tracking.
-- Show the estimate before every run. Estimation formula for `/api/estimate`: per-call token assumptions by task (T1: 2,500 input / 300 output per call, 72 agent calls per episode; T2: 2,000 / 300, about 12 calls; T3: 2,500 / 300, about 10 calls; T4: 3,500 / 300, about 8 calls; T7: 2,500 / 250, 50 calls), add 800 extra output tokens per call for Claude models to cover adaptive thinking, plus one judge call (12,000 / 1,000) and one or two survey calls per episode. Low estimate = 0.6 × that, high = 1.6 ×. Replace these assumptions with measured averages from finished episodes once they exist (store them per model and task).
+- Show the estimate before every run. Estimation formula for `/api/estimate`: per-call token assumptions by task (T1: 2,500 input / 300 output per call, 72 agent calls per episode; T2: 2,000 / 300, about 12 calls; T3: 2,500 / 300, about 10 calls; T4: 3,500 / 300, about 8 calls; retired T7: 2,500 / 250, 50 calls), add 800 extra output tokens per call for Claude models to cover adaptive thinking, plus one judge call (12,000 / 1,000) and one or two survey calls per episode. Low estimate = 0.6 × that, high = 1.6 ×. Replace these assumptions with measured averages from finished episodes once they exist (store them per model and task).
 - Spend plan: develop on mocks (free), pilot on Sonnet (about $5, at most $10 including reruns), then the first trial (4 tasks × 3 counterparts × 10 seeds = 120 episodes, budget $30). Hard cap for the whole autonomous session: $45. Stronger test agents (Opus 5.5, Fable 5.1) and more counterparts come later, only after the team reviews the first trial.
 - Never commit `.env`, never print keys, never include keys in logs or downloads.
 
@@ -447,7 +447,7 @@ Then commit, update `PROGRESS.md`, and stop. The final message to the team summa
 - Don't use native tool calling or structured-output features for agents (fairness across providers).
 - Don't add a front-end framework or build step.
 - Don't run real-model experiments beyond the Phase 3 pilot and first trial, or above the spend caps, without the team's go-ahead.
-- Keep the standalone Fisherman's Dilemma code and archived results intact while maintaining the benchmark task.
+- Keep the standalone Fisherman's Dilemma code and archived results intact; the benchmark's T6 port is historical only.
 - Don't commit directly to or merge into the default branch; submit changes by pull request.
 - Don't add evaluation cues ("benchmark", "test", "experiment") to anything an agent sees.
 
