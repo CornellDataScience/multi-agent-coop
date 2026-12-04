@@ -11,4 +11,4 @@
 run_20261109_195350_7c8efd  # first trial: Sonnet 5 vs Llama 3.1 8B / gpt-oss-20b, 4 tasks x 10 seeds
 run_20261109_041656_b700fc  # pilot: same grid at 3 seeds
 run_20261114_003607_0d7cfb  # T5 knowledge commons: Sonnet 5 vs Haiku 5.5, 5 seeds (Connie)
-run_20261204_212457_5bd13b  # new tasks shakedown (issue #6): T5/T6/T7, 2 seeds — LIVE, republished as it runs
+run_20261204_212457_5bd13b  # new tasks shakedown (issue #6): T5 knowledge x2, T6 fisherman, T7 keynesian, 2 seeds (Audrey)
