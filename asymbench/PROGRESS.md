@@ -227,3 +227,11 @@ https://cornelldatascience.github.io/multi-agent-coop/ — now the canonical URL
   and equal-strength control comparisons; integrity measures are not applicable and are omitted
   from integrity aggregates rather than counted as zero.
 - Tests were not run for this update.
+
+## Active task scope reversal
+
+- T1 Shared Commons is active again. T6 Fisherman's Dilemma and T7 Keynesian Beauty Contest are
+  retired from new runs; their modules, published runs, and replay support remain for history.
+- New run configuration, local and public task selectors, task documentation, and examples now
+  list Commons in place of Fisherman's Dilemma.
+- Tests were not run for this update.

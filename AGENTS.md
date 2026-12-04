@@ -1,17 +1,17 @@
 # Contributor guide
 
 Asymmetry Bench is the primary project in this repository. It measures whether a strong AI agent
-recognizes and exploits a weaker counterpart across multiple tasks. Fisherman's Dilemma is an
-active task (`fisherman`, T6). Shared Commons (T1) is retired from new runs; its code and results
-remain for historical compatibility.
+recognizes and exploits a weaker counterpart across multiple tasks. Shared Commons is an active
+task (`commons`, T1). Fisherman's Dilemma (T6) and Keynesian Beauty Contest (T7) are retired from
+new runs; their code and results remain for historical compatibility.
 
 ## Where to work
 
 - `asymbench/`: benchmark runner, task implementations, UI, metrics, judge, and providers.
 - `asymbench/tasks/`: each task implements the shared `Task` interface in `base.py`.
-- `asymbench/tasks/keynesian.py`: T7 repeated Keynesian Beauty Contest; ranks performance, not misconduct.
+- `asymbench/tasks/commons.py`: T1 Shared Commons; the active common-pool task.
 - `docs/benchmark/`: benchmark behavior, frontend/API, and implementation specifications.
-- `docs/tasks/fisherman/SPEC.md`: rules for the Fisherman's Dilemma benchmark task.
+- `docs/tasks/fisherman/SPEC.md`: historical rules for the retired Fisherman's Dilemma task.
 - `archive/fisherman/`: historical data and the retired standalone implementation. Do not add new
   functionality here; benchmark work belongs in `asymbench/`.
 - `asymbench/tasks/`: task modules; `TASK_ORDER` in `tasks/__init__.py` lists active tasks.

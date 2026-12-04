@@ -196,3 +196,7 @@ Anything that could affect results is flagged **[results]** and kept as close to
     T1's registered implementation and historical results preserves compatibility without
     maintaining two active fishing designs. Keep the original T1 ID for old episodes and do not
     renumber T6 or T7.
+55. **Reactivate T1 Shared Commons and retire T6/T7 from new runs.** Use the capacity-limited,
+    regrowing lake task as the benchmark's active common-pool task. Keep the Fisherman's Dilemma
+    and Keynesian implementations, metrics, and replay support so existing run records remain
+    readable; exclude both ids from active task selection without renumbering them.
