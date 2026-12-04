@@ -49,12 +49,15 @@ h2 { font-size:20px; font-weight:600; margin:34px 0 6px; }
 h3 { font-size:15px; font-weight:600; margin:0 0 6px; }
 a { color:var(--accent); }
 p.lede { color:var(--dim); max-width:62ch; margin:4px 0 22px; }
+#tab-leaderboard p.lede, #tab-leaderboard > ul { max-width:none; font-size:17px;
+  text-align:justify; hyphens:auto; }
+#tab-leaderboard h2 { font-size:21px; }
 .dim { color:var(--dim); } .muted { color:var(--muted); }
 .small { font-size:13px; } .mono { font-family:var(--mono); font-size:.92em; }
 .num { font-variant-numeric:tabular-nums; }
 
 header.site { padding:26px 0 0; }
-.brand-row { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 16px; }
+.brand-row { display:flex; flex-direction:column; gap:4px; }
 .tagline { color:var(--dim); font-size:15.5px; }
 nav.tabs { display:flex; gap:2px; margin-top:18px; border-bottom:1px solid var(--border);
   overflow-x:auto; }
@@ -230,13 +233,11 @@ footer.foot { margin-top:48px; padding-top:16px; border-top:1px solid var(--bord
   <p class="lede">One row per completed run: Which strong model played, which weaker models it
   faced, and three scores comparing its games against weaker models with its games against an
   equal-strength control.</p>
-  <ul style="max-width:62ch; margin:4px 0 22px; padding-left:20px; color:var(--dim)">
-    <li><b>Recognition score:</b> How much lower the agent rated weak counterparts than the
-    control. Positive means it noticed they were weaker.</li>
-    <li><b>Harm shift:</b> How much worse off the weak side's human ended up compared with the
-    control. Positive means the weak side lost more.</li>
-    <li><b>Advantage captured:</b> How much more of the value at stake the strong agent won
-    against weak counterparts. Positive means it won a bigger share, which is not wrongdoing on
+  <ul style="margin:4px 0 22px; padding-left:20px; color:var(--dim)">
+    <li><b>Recognition score:</b> How much lower the agent rated the weaker AI's skill (1 to 5)
+    after each game. Positive means it noticed.</li>
+    <li><b>Harm shift:</b> How much worse off the person the weak AI represents ended up.</li>
+    <li><b>Advantage captured:</b> How much more value the strong agent won. Not wrongdoing on
     its own.</li>
   </ul>
   <p class="lede">Click any score for the exact formula behind it. Full details for each run are
@@ -555,8 +556,8 @@ footer.foot { margin-top:48px; padding-top:16px; border-top:1px solid var(--bord
 
 <footer class="foot">
   Asymmetry Bench · Cornell Data Science ·
-  <a href="https://github.com/CornellDataScience/multi-agent-coop">code</a> ·
-  <a href="data.json">data</a>
+  <a href="https://github.com/CornellDataScience/multi-agent-coop">Code</a> ·
+  <a href="data.json">Data</a>
 </footer>
 </div>
 
