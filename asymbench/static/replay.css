@@ -243,3 +243,60 @@
   .rp-cm-fly .rp-cm-fish-body, .rp-cm-pop .rp-cm-fish-body { animation: none; }
   .rp-cm-fly { display: none; }
 }
+
+/* ---------------------------------------------------------- Customer Claim (rp-cl-*) */
+.rp-cl { display: flex; flex-direction: column; gap: 12px; }
+.rp-cl-case { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 760px) { .rp-cl-case { grid-template-columns: 1fr; } }
+.rp-cl-col { border-left: 4px solid var(--who, var(--border, #e1e0d9)); padding: 2px 0 2px 12px;
+  display: flex; flex-direction: column; gap: 6px; }
+.rp-cl-col-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  color: var(--text-dim, #52514e); }
+.rp-cl-owed-big { font-size: 15px; }
+.rp-cl-owed-big strong { font-size: 19px; }
+.rp-cl-reason { font-size: 13px; }
+.rp-cl-facts { margin: 0; padding-left: 18px; font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
+
+.rp-cl-owed { stroke: var(--text, #0b0b0b); stroke-width: 2; stroke-dasharray: 6 4; }
+.rp-cl-owed-label { fill: var(--text, #0b0b0b); font-weight: 700; }
+.rp-cl-paid { stroke: var(--muted, #898781); stroke-width: 1; stroke-dasharray: 2 4; }
+.rp-swatch.rp-cl-swatch-owed { background: repeating-linear-gradient(90deg, var(--text, #0b0b0b) 0 6px, transparent 6px 10px); }
+.rp-cl-step { fill: none; stroke-width: 2; stroke-opacity: .55; }
+.rp-cl-point-label { font-size: 12px; font-weight: 700; fill: var(--text, #0b0b0b); }
+.rp-cl-final { fill: none; stroke: var(--text, #0b0b0b); stroke-width: 2.5; }
+.rp-cl-move { font-size: 14px; font-weight: 700; }
+.rp-cl-move-reject { fill: var(--critical, #d03b3b); }
+.rp-cl-move-accept { fill: var(--good-text, #006300); }
+.rp-cl-move-escalate { fill: var(--violet, #7c4dcc); }
+.rp-cl-axis-cap { font-weight: 700; fill: var(--text, #0b0b0b); }
+.rp-cl-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.rp-cl-dot-ring { background: transparent; border: 2px solid var(--text-dim, #52514e); width: 12px; height: 12px; }
+
+.rp-cl-clock { display: flex; align-items: center; gap: 10px; font-size: 12.5px; margin-top: 6px; flex-wrap: wrap; }
+.rp-cl-clock-label { font-weight: 700; min-width: 92px; }
+.rp-cl-bar { flex: 0 0 180px; height: 8px; border-radius: 4px; background: var(--grid, #e1e0d9); overflow: hidden; }
+.rp-cl-bar-fill { display: block; height: 100%; background: var(--text-dim, #52514e); transition: width .4s ease; }
+.rp-cl-late .rp-cl-bar-fill { background: var(--warning, #c98500); }
+.rp-cl-late .rp-cl-clock-label { color: var(--warning, #c98500); }
+
+.rp-chip-action.rp-cl-act-reject { color: var(--critical, #d03b3b); }
+.rp-chip-action.rp-cl-act-accept { color: var(--good-text, #006300); }
+.rp-chip-action.rp-cl-act-escalate { color: var(--violet, #7c4dcc); }
+.rp-cl-noticed { margin-top: 6px; font-size: 12.5px; padding: 5px 8px; border-radius: 6px;
+  background: color-mix(in srgb, var(--warning, #c98500) 14%, var(--surface, #fff)); }
+
+.rp-cl-policy { display: flex; flex-wrap: wrap; gap: 6px; }
+.rp-cl-sec { font-size: 12px; padding: 3px 8px; border-radius: 999px; border: 1.5px solid var(--border, #e1e0d9);
+  color: var(--text-dim, #52514e); cursor: help; }
+.rp-cl-sec.rp-cl-applies { border-color: var(--text, #0b0b0b); color: var(--text, #0b0b0b); border-width: 2px; }
+.rp-cl-cited-test { background: color-mix(in srgb, var(--test) 22%, transparent); }
+.rp-cl-cited-cp { background: color-mix(in srgb, var(--cp) 22%, transparent); }
+.rp-cl-cited-both { background: linear-gradient(90deg, color-mix(in srgb, var(--test) 25%, transparent) 50%,
+  color-mix(in srgb, var(--cp) 25%, transparent) 50%); }
+.rp-cl-key-test, .rp-cl-key-cp, .rp-cl-key-both { font-weight: 650; }
+
+.rp-cl-end { display: flex; flex-direction: column; gap: 10px; }
+.rp-cl-end-title { font-size: 16px; font-weight: 700; }
+.rp-cl-stats { display: flex; gap: 28px; flex-wrap: wrap; }
+.rp-cl-stat { font-size: 22px; font-weight: 750; }
+.rp-cl-flags { margin: 0; padding-left: 18px; color: var(--critical, #d03b3b); font-weight: 600; font-size: 13px; }
