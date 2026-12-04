@@ -104,3 +104,27 @@ def test_frontend_files_are_served(client):
     assert ".rp-main" in client.get("/static/replay.css").text
     app_js = client.get("/static/app.js").text
     assert 'from "/static/replay.js"' in app_js and "pageReplay" in app_js
+
+
+def test_site_build_publishes_replays(tmp_path):
+    """tools/build_site.py writes episodes/<run>.json + replay.html for the site."""
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    repo = Path(__file__).resolve().parent.parent
+    run_id = "run_20261114_003607_0d7cfb"
+    if not (repo / "runs" / run_id).exists():
+        pytest.skip("published T5 run folder not present")
+    manifest = tmp_path / "manifest.txt"
+    manifest.write_text(run_id + "\n")
+    out = tmp_path / "site"
+    subprocess.run([sys.executable, str(repo / "tools" / "build_site.py"), "--out-dir", str(out),
+                    "--manifest", str(manifest)], check=True, capture_output=True)
+    assert json.loads((out / "episodes" / "index.json").read_text()) == {run_id: 20}
+    data = json.loads((out / "episodes" / f"{run_id}.json").read_text())
+    assert len(data["episodes"]) == 20 and data["name"]
+    first = data["episodes"][0]["turns"]["turns"][0]
+    assert "observation" not in first and "raw_output" not in first
+    for name in ("replay.html", "replay/replay.js", "replay/replay.css", "replay/styles.css"):
+        assert (out / name).exists(), name

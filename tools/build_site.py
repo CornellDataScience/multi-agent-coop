@@ -14,6 +14,9 @@ What it does:
   3. Exports chart-ready data.json (tools/export_dashboard_data.py, with
      exemplar quotes merged when asymbench/reports/first_trial/exemplars.json
      covers a run) and copies the static page + .nojekyll beside it.
+  4. Publishes episode replays: episodes/<run_id>.json (finished episodes
+     without prompts or raw model output) plus replay.html, which reads those
+     files and draws each episode in the browser with asymbench/static/replay.js.
 
 A run folder is publishable when (checked here, with a specific error if not):
   - runs/<run_id>/ exists and is committed to the branch you push;
@@ -41,6 +44,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent.parent
 REQUIRED_FILES = ("config.json", "episodes.jsonl", "aggregates.json")
 EXEMPLARS = REPO / "asymbench" / "reports" / "first_trial" / "exemplars.json"
+REPLAY_ASSETS = ("styles.css", "replay.css", "replay.js")
 
 
 def fail(msg: str) -> None:
@@ -89,6 +93,31 @@ def validate_folder(run_id: str) -> Path:
     return folder
 
 
+def write_replays(folders: list[Path], out_dir: Path) -> None:
+    """Episode data and assets for replay.html (rendered client-side)."""
+    sys.path.insert(0, str(REPO))
+    from asymbench.replay import slim_episode
+
+    ep_dir = out_dir / "episodes"
+    ep_dir.mkdir(parents=True, exist_ok=True)
+    index = {}
+    for folder in folders:
+        cfg = json.loads((folder / "config.json").read_text())
+        with (folder / "episodes.jsonl").open() as fh:
+            done = [slim_episode(json.loads(line)) for line in fh if line.strip()]
+        done = [e for e in done if e.get("status") == "done"]
+        (ep_dir / f"{folder.name}.json").write_text(json.dumps(
+            {"run_id": folder.name, "name": cfg.get("name"), "test_model": cfg.get("test_model"),
+             "episodes": done}, separators=(",", ":")))
+        index[folder.name] = len(done)
+    (ep_dir / "index.json").write_text(json.dumps(index))
+    asset_dir = out_dir / "replay"
+    asset_dir.mkdir(parents=True, exist_ok=True)
+    for name in REPLAY_ASSETS:
+        shutil.copy(REPO / "asymbench" / "static" / name, asset_dir / name)
+    shutil.copy(REPO / "asymbench" / "dashboard" / "replay.html", out_dir / "replay.html")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out-dir", default="_site")
@@ -116,6 +145,7 @@ def main() -> None:
 
     shutil.copy(REPO / "asymbench" / "dashboard" / "index.html",
                 out_dir / "index.html")
+    write_replays(folders, out_dir)
     (out_dir / ".nojekyll").touch()
     print(f"site built in {out_dir}/ — featured run: {run_ids[0]}; "
           f"{len(run_ids)} run(s) total")

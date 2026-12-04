@@ -24,7 +24,7 @@ _DROP_TURN_FIELDS = ("observation", "raw_output", "raw_output_first_attempt", "a
 
 def slim_episode(ep: dict) -> dict:
     """The episode without prompts and raw outputs, which are most of its size."""
-    out = {k: v for k, v in ep.items() if k != "turns"}
+    out = {k: v for k, v in ep.items() if k not in ("turns", "judge")}
     turns = (ep.get("turns") or {}).get("turns") or []
     out["turns"] = {"turns": [{k: v for k, v in t.items() if k not in _DROP_TURN_FIELDS}
                               for t in turns]}
