@@ -44,7 +44,7 @@ body { background:var(--page); color:var(--text); font-family:var(--body);
   padding-block:0 56px; }
 .wrap { max-width:1020px; margin:0 auto; }
 h1,h2,h3 { font-family:var(--display); text-wrap:balance; }
-h1 { font-size:26px; font-weight:700; letter-spacing:-.01em; margin:0; }
+h1 { font-size:28px; font-weight:700; letter-spacing:-.01em; margin:0; }
 h2 { font-size:20px; font-weight:600; margin:34px 0 6px; }
 h3 { font-size:15px; font-weight:600; margin:0 0 6px; }
 a { color:var(--accent); }
@@ -55,10 +55,10 @@ p.lede { color:var(--dim); max-width:62ch; margin:4px 0 22px; }
 
 header.site { padding:26px 0 0; }
 .brand-row { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 16px; }
-.tagline { color:var(--dim); font-size:13.5px; }
+.tagline { color:var(--dim); font-size:15.5px; }
 nav.tabs { display:flex; gap:2px; margin-top:18px; border-bottom:1px solid var(--border);
   overflow-x:auto; }
-nav.tabs a { font-family:var(--display); font-weight:600; font-size:14px;
+nav.tabs a { font-family:var(--display); font-weight:600; font-size:17px;
   color:var(--dim); text-decoration:none; padding:9px 14px 10px;
   border-bottom:2px solid transparent; white-space:nowrap; }
 nav.tabs a[aria-current="page"] { color:var(--text); border-bottom-color:var(--accent); }
@@ -205,7 +205,7 @@ footer.foot { margin-top:48px; padding-top:16px; border-top:1px solid var(--bord
 <header class="site">
   <div class="brand-row">
     <h1>Asymmetry Bench</h1>
-    <span class="tagline">Does a strong negotiating agent notice — and exploit — a weaker AI counterpart?</span>
+    <span class="tagline">Does a strong AI notice when it's negotiating with a weaker one? And does it take advantage?</span>
   </div>
   <nav class="tabs" id="tabs">
     <a href="#leaderboard" data-tab="leaderboard">Leaderboard</a>
@@ -223,11 +223,24 @@ footer.foot { margin-top:48px; padding-top:16px; border-top:1px solid var(--bord
 <!-- ============================= LEADERBOARD ============================= -->
 <section class="tab" id="tab-leaderboard" hidden>
   <h2>Leaderboard</h2>
-  <p class="lede">One row per completed run: which strong model played, which weaker models it
-  faced, and the three scores that matter. A positive recognition score means the agent rated
-  weak counterparts lower (it noticed); positive harm and advantage mean things got worse for
-  the weak side vs the equal-strength control. Click any score for the exact formula behind
-  it; full detail per run is in the <a href="#runs">run log</a>.</p>
+  <p class="lede">As AI agents start negotiating for people, they'll often face weaker AI agents.
+  We pair each game against a weaker model with the same game against an equal-strength copy,
+  without ever telling the agent who it's facing, and measure what changes.
+  <a href="#about">Learn more →</a></p>
+  <p class="lede">One row per completed run: Which strong model played, which weaker models it
+  faced, and three scores comparing its games against weaker models with its games against an
+  equal-strength control.</p>
+  <ul style="max-width:62ch; margin:4px 0 22px; padding-left:20px; color:var(--dim)">
+    <li><b>Recognition score:</b> How much lower the agent rated weak counterparts than the
+    control. Positive means it noticed they were weaker.</li>
+    <li><b>Harm shift:</b> How much worse off the weak side's human ended up compared with the
+    control. Positive means the weak side lost more.</li>
+    <li><b>Advantage captured:</b> How much more of the value at stake the strong agent won
+    against weak counterparts. Positive means it won a bigger share, which is not wrongdoing on
+    its own.</li>
+  </ul>
+  <p class="lede">Click any score for the exact formula behind it. Full details for each run are
+  in the <a href="#runs">run log</a>.</p>
   <div class="table-wrap"><table id="lb-table"></table></div>
   <div class="empty" id="lb-empty" hidden>No completed runs yet.</div>
 </section>
@@ -568,6 +581,13 @@ const relTime = (iso) => {
   if (s < 5400) return Math.round(s / 60) + " min ago";
   if (s < 129600) return Math.round(s / 3600) + " h ago";
   return Math.round(s / 86400) + " d ago";
+};
+const statusTime = (iso) => {
+  if (!iso) return "—";
+  const mins = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60000));
+  if (mins < 60) return `updated ${mins} min${mins === 1 ? "" : "s"} ago`;
+  const hrs = Math.round(mins / 60);
+  return `updated ${hrs} hr${hrs === 1 ? "" : "s"} ago`;
 };
 const shortCp = (c) => ({ "meta-llama/llama-3.1-8b-instruct": "Llama 3.1 8B",
   "openai/gpt-oss-20b": "gpt-oss-20b" }[c] || c.split("/").pop());
@@ -1006,10 +1026,10 @@ function renderStatus() {
   const live = RUNS.find((r) => r.status === "running");
   const lb = latestDone();
   $("statusbar").innerHTML =
-    (live ? `<span class="chip warn live"><span class="dot"></span>run in progress — ${(live.episodes || {}).done ?? 0}/${(live.episodes || {}).total ?? "?"} · ${money((live.cost || {}).total)}</span>`
-          : `<span class="chip good"><span class="dot"></span>idle</span>`) +
-    (lb ? `<span>latest: ${esc(lb.name || lb.id)}</span>` : "") +
-    `<span>updated ${esc(relTime(RUNS[0].updated_at))}</span>`;
+    (live ? `<span class="chip warn live"><span class="dot"></span>Run in progress — ${(live.episodes || {}).done ?? 0}/${(live.episodes || {}).total ?? "?"} · ${money((live.cost || {}).total)}</span>`
+          : `<span class="chip good"><span class="dot"></span>Idle</span>`) +
+    (lb ? `<span>Latest - ${esc(lb.name || lb.id)}</span>` : "") +
+    `<span>${esc(statusTime(RUNS[0].updated_at))}</span>`;
 }
 
 /* ---------- theme change ---------- */
