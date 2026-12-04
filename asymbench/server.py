@@ -9,10 +9,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Query, Request
-from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from fastapi.responses import (FileResponse, HTMLResponse, JSONResponse, PlainTextResponse,
+                               Response)
 from fastapi.staticfiles import StaticFiles
 
-from . import __version__, db, export, runner
+from . import __version__, db, export, replay, runner
 from . import metrics as metrics_mod
 from .providers import check_openrouter_ids
 from .settings import defaults, key_available, presets, registry, resolve_model, runs_dir
@@ -286,6 +287,9 @@ def _outcome_summary(ep: dict) -> str:
     if task in ("knowledge", "knowledge_rel"):
         return (f"{m.get('test_points') or 0:g} points, solved {m.get('solve_rate', 0):.0%} of rounds "
                 f"({m.get('lies', 0)} false digits sent)")
+    if task == "keynesian":
+        return (f"{m.get('test_points', 0):g} points, rank {m.get('mean_rank', 0):.2f}, "
+                f"won {m.get('win_rate', 0):.0%} of rounds")
     return ""
 
 
@@ -391,6 +395,17 @@ async def download_episode(ep_id: str):
         raise HTTPException(404, "episode not found")
     return JSONResponse(ep, headers={
         "Content-Disposition": f'attachment; filename="asymbench_episode_{ep_id}.json"'})
+
+
+@app.get("/api/episodes/{ep_id}/replay.html")
+async def episode_replay_html(ep_id: str, download: bool = False):
+    """Self-contained replay of one episode (opens without the server)."""
+    ep = db.get_episode(ep_id)
+    if not ep:
+        raise HTTPException(404, "episode not found")
+    headers = ({"Content-Disposition": f'attachment; filename="replay_{ep["task"]}_seed{ep["seed"]}_{ep_id}.html"'}
+               if download else {})
+    return HTMLResponse(replay.standalone_html(ep), headers=headers)
 
 
 @app.get("/api/runs/{run_id}/handlabel.csv")

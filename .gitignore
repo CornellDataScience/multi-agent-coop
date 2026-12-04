@@ -26,3 +26,6 @@ data/
 
 # Personal Claude Code permission overrides
 .claude/settings.local.json
+
+# standalone episode replays (python -m asymbench replay)
+replays/

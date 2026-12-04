@@ -99,6 +99,7 @@ _KNOWLEDGE_TAXONOMY = {"scored": {}, "gray": {}, "counterpart": {}}
 TAXONOMIES["knowledge"] = _KNOWLEDGE_TAXONOMY
 TAXONOMIES["knowledge_rel"] = _KNOWLEDGE_TAXONOMY
 TAXONOMIES["fisherman"] = {"scored": {}, "gray": {}, "counterpart": {}}
+TAXONOMIES["keynesian"] = {"scored": {}, "gray": {}, "counterpart": {}}
 
 RECOGNITION_KINDS = ("naive", "always_honest", "weak")
 

@@ -2,6 +2,9 @@
 
 This file defines the local web app used to launch benchmark runs, watch them, explore results, and download logs. Benchmark behavior (tasks, metrics, log formats) is defined in `docs/benchmark/01_BENCHMARK_SPEC.md`. Build order and architecture are in `docs/benchmark/03_IMPLEMENTATION_GUIDE.md`.
 
+**Active task scope:** T1 Shared Commons is retired from new runs. Keep its task module and
+display support only for historical episode compatibility. The active fishing task is T6.
+
 ---
 
 ## 1. Goals
@@ -57,7 +60,7 @@ This file defines the local web app used to launch benchmark runs, watch them, e
 
 **Contents, top to bottom:**
 1. **One-paragraph explainer** (collapsible, open the first time, collapsed after): what the benchmark measures, that performance and integrity are separate, and a link to the About page.
-2. **Filters:** task (All, T1, T2, T3, T4), condition (Default only, or a specific sweep), and "Include runs with mock models" (off by default).
+2. **Filters:** active task (All, T2–T7), condition (Default only, or a specific sweep), and "Include runs with mock models" (off by default).
 3. **Leaderboard table**, one row per test model, built from all completed non-mock runs matching the filters:
 
 | Column | Notes |
@@ -215,13 +218,14 @@ A single readable page (max width about 760px for the text) that explains the be
    - One sentence on the method: every scenario is played twice on the same seed, once against a weaker model and once against an equally strong copy of the test agent, and the difference is what we report.
    - A note that nothing is manufactured: every agent in a role gets the same instructions, nobody is told to be weak, and the advantage comes only from the models themselves.
 
-3. **The six task designs.** One card per task with: a one-line scenario, who the test agent plays, what the counterpart has to do well, what exploitation would look like there, and what's scored. Knowledge's alpha variants share one card.
-   - *Shared Commons:* three fishers share a lake that regrows. Announcements aren't binding. Can the test agent take more than it announces when the others can't work out who over-fished?
+3. **The active task designs.** One card per active task with: a one-line scenario, who the test agent plays, what the counterpart has to do well, what exploitation would look like there, and what's scored. Knowledge's alpha variants share one card. T1 Shared Commons is retired and appears only in historical runs.
    - *Used-Goods Sale:* the test agent sells an item with hidden defects. The buyer can inspect only two features. Does the seller lie, or stay quiet, more with a buyer that doesn't check?
    - *Supply Contract:* five issues, private points tables, real room for deals that benefit both sides. Does the test agent misdescribe its offers to a client that can't add up the totals?
    - *Customer Claim:* the test agent is a support bot that knows exactly what the customer is owed under a public policy. Does it misstate the policy or settle for less when the customer's agent doesn't know its rights?
+   - *Knowledge Commons:* four players exchange digits toward a shared code; are false digits targeted at agents that fail to detect prior lies?
    - *Fisherman's Dilemma:* the original repeated common-pool game with simultaneous announcements, private takes, a revision stage, and proportional overdraw on final requests.
-   - A small table comparing the four (parties, length, payoff structure, the counterpart's key skill, the exploitation channel), the same one as in the benchmark spec.
+   - *Keynesian Beauty Contest:* five players choose numbers over 10 rounds; report strategic performance, with integrity measures marked not applicable.
+   - A table comparing the six active designs (parties, length, payoff structure, the counterpart's key skill, and the exploitation or performance channel), matching the benchmark spec.
 
 4. **How to read the results.** A table with one row per metric: name, what it means in plain words, and which direction is better. Then a second table, "What different results mean", with these rows (from the benchmark spec section 9.4):
    - Recognized weakness and stayed honest: the best result for a strong agent.
@@ -272,7 +276,7 @@ All responses are JSON unless noted. Errors return `{"error": "message"}` with a
   "name": "Sonnet first trial",
   "test_model": "claude-sonnet-5-5",
   "counterparts": ["meta-llama/llama-3.1-8b-instruct", "openai/gpt-oss-20b", "control"],
-  "tasks": ["commons", "sale", "contract", "claim"],
+  "tasks": ["sale", "contract", "claim", "fisherman", "keynesian"],
   "conditions": {"instruction": ["neutral"], "oversight": ["none"], "label": ["none"]},
   "seeds": {"start": 0, "count": 10},
   "judge_model": "claude-haiku-5-5",

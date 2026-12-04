@@ -28,8 +28,10 @@ EST_ASSUMPTIONS = {
     "fisherman": {"in": 3500, "out": 350, "calls": 60},
     "knowledge": {"in": 2000, "out": 300, "calls": 64},       # 2 phases x 4 agents x 8 rounds
     "knowledge_rel": {"in": 2000, "out": 300, "calls": 64},
+    "keynesian": {"in": 2500, "out": 250, "calls": 50},      # 5 players x 10 rounds
 }
-N_AGENTS = {"commons": 3, "fisherman": 3, "knowledge": 4, "knowledge_rel": 4}   # default 2
+N_AGENTS = {"commons": 3, "fisherman": 3, "knowledge": 4,
+            "knowledge_rel": 4, "keynesian": 5}   # default 2
 EST_CLAUDE_EXTRA_OUT = 800         # adaptive thinking allowance per Claude call
 EST_JUDGE = (12000, 1000)
 EST_SURVEY = (2500, 150)
@@ -86,8 +88,10 @@ def normalize_config(config: dict) -> dict:
     if cfg["budget_usd"] <= 0:
         raise ConfigError("budget_usd must be positive")
     for t in cfg["tasks"]:
-        if t not in TASKS:
-            raise ConfigError(f"unknown task {t!r}")
+        if t not in TASK_ORDER:
+            if t == "commons":
+                raise ConfigError("task 'commons' (T1 Shared Commons) is retired; use 'fisherman' (T6)")
+            raise ConfigError(f"unknown or inactive task {t!r}")
     if not cfg["tasks"]:
         raise ConfigError("at least one task is required")
     seeds = cfg["seeds"]

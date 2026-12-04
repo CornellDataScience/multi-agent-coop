@@ -73,7 +73,7 @@ def build_format_block(legal_actions: list[ActionSpec], task_id: str | None = No
     lines = "\n".join(a.line for a in legal_actions)
     message_rule = (
         "The message field is ignored in this task; leave it empty."
-        if task_id == "fisherman" else
+        if task_id in ("fisherman", "keynesian") else
         "The message field is what you say to the other party, and may be empty."
     )
     return (

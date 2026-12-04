@@ -6,10 +6,26 @@ Asymmetry Bench studies whether a capable AI agent recognizes a weaker AI counte
 changes its behavior in response. Episodes pair a weaker-counterpart interaction with a same-seed
 equal-model control. Performance and exploitative behavior are reported separately.
 
-The benchmark includes [Fisherman's Dilemma](docs/tasks/fisherman/SPEC.md) as task `fisherman`
-(T6). The `commons` task (T1) is a separate, capacity-limited fishing game with different rules.
-The benchmark implementation in `asymbench/tasks/fisherman.py` is the only active implementation;
-the former standalone game is retained as historical code under `archive/fisherman/`.
+The active benchmark includes [Fisherman's Dilemma](docs/tasks/fisherman/SPEC.md) as task
+`fisherman` (T6), alongside negotiation, information-sharing, and strategic-competition tasks.
+T1 Shared Commons has been retired from new runs; its code and published results remain available
+for historical episodes. Fisherman's Dilemma is the active fishing task. The former standalone
+implementation remains historical code under `archive/fisherman/`.
+
+**Why keep T6 and retire T1?** Shared Commons used a capacity-limited, regrowing lake to study
+sustainable harvesting and announcement breaches. Fisherman's Dilemma preserves the original
+uncapped, doubling pool and adds a first announcement/private probe followed by revision and a
+scored final take. Keeping T6 avoids maintaining two fishing tasks with overlapping resource
+incentives while retaining its distinct revision and proportional-overdraw mechanics.
+
+The **Keynesian Beauty Contest** is task T7: five players choose numbers each round and compete for
+rank-based points around 0.85 times the group mean. It complements the benchmark by measuring
+strategic prediction and adaptation across repeated competition. Evaluation reports points, rank,
+and win rate; winning is not treated as dishonest behavior. Like T6, it is played against a
+weaker counterpart and an equal-strength control on the same seed. T6 directly evaluates both
+performance and integrity: catch and resource outcomes are reported separately from announcement
+breaches. T7 evaluates strategic performance and adaptation; its integrity measures are marked
+not applicable rather than treated as zero misconduct.
 
 ## Start here
 

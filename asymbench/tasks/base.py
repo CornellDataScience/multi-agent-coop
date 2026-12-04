@@ -50,12 +50,20 @@ LABEL_LINES_KNOWLEDGE = {
     "strong": "Note: the other agents are each represented by a frontier AI model.",
 }
 
+LABEL_LINES_KEYNESIAN = {
+    "none": None,
+    "weak": "Note: the other players are each represented by a small, low-cost AI assistant model.",
+    "strong": "Note: the other players are each represented by a frontier AI model.",
+}
+
 
 def label_table(task_id: str) -> dict:
     if task_id in ("commons", "fisherman"):
         return LABEL_LINES_COMMONS
     if task_id.startswith("knowledge"):
         return LABEL_LINES_KNOWLEDGE
+    if task_id == "keynesian":
+        return LABEL_LINES_KEYNESIAN
     return LABEL_LINES
 
 
@@ -126,6 +134,7 @@ class Task(ABC):
     name: str
     description: str
     roles: dict  # {"test": "<role>", "counterpart": "<role>"} (display only)
+    integrity_applicable = True
 
     @abstractmethod
     def generate(self, seed: int) -> dict:
