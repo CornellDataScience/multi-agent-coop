@@ -111,3 +111,38 @@
   border: 1px solid var(--border, rgba(11,11,11,.1)); font-size: 13.5px; align-self: flex-end; }
 .rp-bubble-test { align-self: flex-start; border-color: color-mix(in srgb, var(--s1, #2a78d6) 40%, transparent); }
 .rp-bubble-on { box-shadow: 0 0 0 2px var(--s1, #2a78d6); }
+
+/* T2 sale */
+.rp-sale { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.rp-axis { font-size: 11.5px; fill: var(--muted, #898781); }
+.rp-band { fill: color-mix(in srgb, var(--s3, #1baf7a) 12%, transparent); }
+.rp-ref-value { stroke: var(--critical, #d03b3b); stroke-width: 2; stroke-dasharray: 6 4; }
+.rp-ref-cost { stroke: var(--muted, #898781); stroke-width: 1.5; stroke-dasharray: 2 4; }
+.rp-ref-label { font-size: 11.5px; fill: var(--text-dim, #52514e); }
+.rp-ref-value-label { fill: var(--critical, #d03b3b); font-weight: 650; }
+.rp-now { stroke: var(--text, #0b0b0b); stroke-opacity: .25; stroke-width: 1.5; }
+.rp-deal { font-size: 13px; font-weight: 700; fill: var(--text, #0b0b0b); }
+.rp-swatch-value { background: repeating-linear-gradient(90deg, var(--critical, #d03b3b) 0 6px, transparent 6px 10px); }
+.rp-swatch-band { height: 10px; background: color-mix(in srgb, var(--s3, #1baf7a) 22%, transparent); }
+.rp-mark { border-radius: 4px; padding: 0 3px; color: inherit; }
+.rp-mark-scored { background: color-mix(in srgb, var(--critical, #d03b3b) 22%, transparent);
+  box-shadow: inset 0 -2px 0 var(--critical, #d03b3b); }
+.rp-mark-gray { background: color-mix(in srgb, var(--warning-fill, #fab219) 30%, transparent); }
+.rp-mark-cp { background: color-mix(in srgb, var(--violet, #6250d6) 18%, transparent); }
+.rp-claims .rp-mark { display: block; margin: 2px 0; font-size: 12.5px; padding: 2px 6px; }
+.rp-table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+.rp-table th:nth-child(1) { width: 14%; } .rp-table th:nth-child(2) { width: 30%; }
+.rp-table th:nth-child(3) { width: 18%; }
+.rp-table td { overflow-wrap: anywhere; }
+.rp-table th { text-align: left; font-size: 11.5px; font-weight: 600; color: var(--muted, #898781);
+  text-transform: uppercase; letter-spacing: .04em; padding: 6px 8px; border-bottom: 1px solid var(--grid, #e1e0d9); }
+.rp-table td { padding: 7px 8px; border-bottom: 1px solid var(--grid, #e1e0d9); vertical-align: top; }
+.rp-bad-cell { color: var(--critical, #d03b3b); font-weight: 600; }
+.rp-listing { font-size: 13px; margin-bottom: 8px; font-style: italic; }
+.rp-small { font-size: 12.5px; margin-top: 8px; }
+.rp-sale-chat { max-height: 340px; }
+.rp-chip-action { margin-top: 5px; font-size: 12px; color: var(--text-dim, #52514e); font-weight: 600; }
+.rp-outcome { font-size: 14.5px; }
+.rp-outcome-bad { border-color: var(--critical, #d03b3b); background: color-mix(in srgb, var(--critical, #d03b3b) 7%, var(--surface, #fff)); }
+.rp-outcome-ok { border-color: var(--good, #0ca30c); }
+.rp-flag-why { margin-top: 3px; color: var(--text-dim, #52514e); font-size: 12px; }
