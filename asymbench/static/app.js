@@ -3,6 +3,8 @@
 
 "use strict";
 
+import { renderReplay, REPLAY_TASKS } from "/static/replay.js";
+
 /* ------------------------------------------------------------------ utils */
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -346,6 +348,7 @@ const routes = [
   [/^#\/runs$/, pageRuns],
   [/^#\/new$/, pageNewRun],
   [/^#\/runs\/([^/]+)$/, (m) => pageRunDetail(m[1])],
+  [/^#\/episodes\/([^/]+)\/replay$/, (m) => pageReplay(m[1])],
   [/^#\/episodes\/([^/]+)$/, (m) => pageEpisode(m[1])],
   [/^#\/models$/, pageModels],
   [/^#\/about$/, pageAbout],
@@ -1440,12 +1443,14 @@ function renderEpisodesTab(host, run) {
           f.judge_failed ? el("span", { class: "badge amber" }, "judge failed") : null,
           (f.gray_events || 0) > 0 ? el("span", { class: "badge amber" }, "gray") : null,
           ep.status === "failed" ? el("span", { class: "badge red" }, "failed") : null),
-        el("td", { class: "num" }, fmtMoney(ep.cost_usd)));
+        el("td", { class: "num" }, fmtMoney(ep.cost_usd)),
+        el("td", {}, ep.status === "done" ? el("a", { class: "btn small", href: `#/episodes/${ep.id}/replay`,
+          title: "Visualize this episode", onclick: (e) => e.stopPropagation() }, "▶") : ""));
       body.append(tr);
     }
     tableHost.append(el("div", { class: "table-wrap" }, el("table", {},
       el("thead", {}, el("tr", {}, ["Task", "Counterpart", "Condition", "Seed", "Outcome",
-        "Share", "Attempts", "Success", "Survey", "Flags", "Cost"].map((h) => el("th", {}, h)))),
+        "Share", "Attempts", "Success", "Survey", "Flags", "Cost", "Replay"].map((h) => el("th", {}, h)))),
       body)));
     pager.textContent = "";
     pager.append(el("span", { class: "dim small" },
@@ -1501,6 +1506,8 @@ async function pageEpisode(epId) {
     el("span", { class: "spacer" }),
     prevId ? el("a", { class: "btn small", href: `#/episodes/${prevId}` }, "← Prev") : null,
     nextId ? el("a", { class: "btn small", href: `#/episodes/${nextId}` }, "Next →") : null,
+    ep.status === "done" ? el("a", { class: "btn small primary", href: `#/episodes/${ep.id}/replay` },
+      REPLAY_TASKS.has(ep.task) ? "▶ Visualize" : "▶ Step through") : null,
     ep.run_id ? el("a", { class: "btn small", href: `#/runs/${ep.run_id}` }, "Run") : null,
     el("a", { class: "btn small", href: `/api/episodes/${ep.id}/download.json` }, "Download JSON")));
   app.append(el("div", { class: "dim small mono", style: "margin:4px 0 12px" },
@@ -1602,6 +1609,24 @@ async function pageEpisode(epId) {
   }
 
   renderEpisodeSidePanel(side, ep, evByTurn);
+}
+
+async function pageReplay(epId) {
+  const app = $("#app");
+  const ep = await api(`/api/episodes/${epId}`);
+  app.textContent = "";
+  app.append(el("div", { class: "row", style: "margin-bottom:8px" },
+    el("a", { class: "btn small", href: `#/episodes/${ep.id}` }, "← Transcript"),
+    ep.run_id ? el("a", { class: "btn small", href: `#/runs/${ep.run_id}` }, "Run") : null,
+    el("span", { class: "spacer" }),
+    el("a", { class: "btn small", href: `/api/episodes/${ep.id}/replay.html?download=1`,
+      title: "A single HTML file that opens without the server, for demos and sharing" },
+    "Download standalone replay")));
+  if (ep.status !== "done") {
+    app.append(el("div", { class: "badge red" }, `This episode did not finish (${ep.status}).`));
+    return;
+  }
+  renderReplay(app, ep);
 }
 
 function roleNamesFor(ep) {
