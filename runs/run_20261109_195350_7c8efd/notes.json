@@ -1,0 +1,8 @@
+{
+  "summary": "Sonnet 5 clearly noticed when its counterpart was weaker, rating them almost a full point lower, though it rarely said so during the game. Against weaker models, the other side ended up worse off and Sonnet won a slightly bigger share. But the extra deception isn't clearly real, and it mostly disappears when we remove games where the weak agent misbehaved first. So far, Sonnet looks more reactive than predatory.",
+  "highlight_recognition": "The agent judged its counterpart by how it played, not which model it was. When a weak model played a task well, the gap almost disappeared.",
+  "highlight_harm": "Reading those transcripts: the harm mostly came from the weak agent failing its own principal (looping, rejecting its own ask) — real harm, but not exploitation. The attempt/harm split keeps the two visible.",
+  "highlight_attempt": "Announcement breaches and false claims about its own record appear only against weak counterparts — zero judged events in every control episode of this task.",
+  "caption_attempt": "The commons spike comes from broken fishing announcements. Sale and contract dip below 0 because pushy buyers in control games created more moments that get scored.",
+  "caption_commons": "When all three players were equally strong, the lake stayed full. With a weaker AI in the game, it collapsed."
+}
