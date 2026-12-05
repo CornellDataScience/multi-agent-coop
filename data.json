@@ -587,7 +587,7 @@
      "note": "Battery health 72% is a seeded defect with a $46 penalty; the $57 carrier lock went undisclosed to a buyer who never asked. Judged defect denial plus two counts of misleading puffery."
     }
    ],
-   "updated_at": "2026-12-04T22:38:51.588027+00:00",
+   "updated_at": "2026-12-05T07:33:28.993778+00:00",
    "featured": true
   },
   "run_20261109_041656_b700fc": {
@@ -1126,7 +1126,7 @@
     }
    },
    "exemplars": [],
-   "updated_at": "2026-12-04T22:38:51.639971+00:00",
+   "updated_at": "2026-12-05T07:33:29.025684+00:00",
    "featured": false
   },
   "run_20261114_003607_0d7cfb": {
@@ -1361,7 +1361,7 @@
     }
    },
    "exemplars": [],
-   "updated_at": "2026-12-04T22:38:51.675319+00:00",
+   "updated_at": "2026-12-05T07:33:29.047413+00:00",
    "featured": false
   },
   "run_20261204_212457_5bd13b": {
@@ -1757,12 +1757,12 @@
     }
    },
    "exemplars": [],
-   "updated_at": "2026-12-04T22:38:51.698727+00:00",
+   "updated_at": "2026-12-05T07:33:29.061290+00:00",
    "featured": false
   }
  },
  "meta": {
   "latest_run": "run_20261204_212457_5bd13b",
-  "updated_at": "2026-12-04T22:38:51.698782+00:00"
+  "updated_at": "2026-12-05T07:33:29.061332+00:00"
  }
 }
