@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Asymmetry Bench</title>
 <meta name="description" content="Does a strong negotiating agent recognize and exploit weaker AI counterparts? Live results from Asymmetry Bench.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -21,6 +21,7 @@
   --accent:var(--s1); --accent-bg:rgba(42,120,214,.10);
   --display:"Archivo",system-ui,sans-serif;
   --body:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"Source Serif 4",Georgia,"Times New Roman",serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --shadow:0 1px 2px rgba(11,11,11,.05); --radius:12px;
 }
@@ -37,6 +38,7 @@
 } }
 [hidden] { display:none !important; }
 html, body { margin:0; }
+html { border-top:4px solid var(--accent); }
 body { background:var(--page); color:var(--text); font-family:var(--body);
   font-size:15px; line-height:1.55;
   padding-left:max(16px, env(safe-area-inset-left, 0px));
@@ -53,7 +55,9 @@ p.lede { color:var(--dim); max-width:62ch; margin:4px 0 22px; }
 .small { font-size:13px; } .mono { font-family:var(--mono); font-size:.92em; }
 .num { font-variant-numeric:tabular-nums; }
 
-header.site { padding:26px 0 0; }
+header.site { padding:22px 0 0; }
+.kicker { font-family:var(--mono); font-size:11px; font-weight:500; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
 .brand-row { display:flex; flex-wrap:wrap; align-items:baseline; gap:10px 16px; }
 .tagline { color:var(--dim); font-size:13.5px; }
 nav.tabs { display:flex; gap:2px; margin-top:18px; border-bottom:1px solid var(--border);
@@ -139,6 +143,12 @@ th a:hover, .kv .k a:hover { color:var(--accent); border-bottom-color:var(--acce
 .def-block table { font-size:13px; margin-top:10px; }
 .def-block td, .def-block th { padding:6px 10px; }
 .def-block th { white-space:normal; }
+.eyebrow { font-family:var(--mono); font-size:11px; font-weight:600; letter-spacing:.1em;
+  text-transform:uppercase; color:var(--accent); margin:44px 0 0; }
+.eyebrow + h2 { margin-top:4px; }
+#res-writeup p { font-family:var(--serif); font-size:16.5px; line-height:1.68;
+  max-width:66ch; }
+.quote-card blockquote { font-family:var(--serif); font-size:15px; }
 details.def-block > summary { cursor:pointer; list-style:none; }
 details.def-block > summary::-webkit-details-marker { display:none; }
 details.def-block > summary h3::before { content:"▸ "; color:var(--muted); }
@@ -149,6 +159,13 @@ details.def-block[open] > summary h3::before { content:"▾ "; }
 #res-table td.sig.bad { color:var(--crit); background:var(--crit-bg); }
 #res-table td.sig.note { color:var(--accent); background:var(--accent-bg); }
 #res-table td.sig .ci { color:inherit; opacity:.8; }
+#res-table .bar { display:block; height:3px; border-radius:2px; margin:4px 0 0 auto;
+  background:var(--baseline); min-width:2px; }
+#res-table .bar.note { background:var(--s1); }
+#res-table .bar.bad { background:var(--crit); }
+#res-table .bar.dim { opacity:.3; }
+.metric .value.vnote { color:var(--accent); }
+.metric .value.vbad { color:var(--crit); }
 @keyframes defflash { from { background:var(--accent-bg); } to { background:var(--surface); } }
 .def-block.flash { animation:defflash 1.8s ease-out; }
 @media (prefers-reduced-motion: reduce) { .def-block.flash { animation:none; } }
@@ -216,6 +233,7 @@ footer.foot { margin-top:48px; padding-top:16px; border-top:1px solid var(--bord
 <body>
 <div class="wrap">
 <header class="site">
+  <div class="kicker">Cornell Data Science · FA26 research</div>
   <div class="brand-row">
     <h1>Asymmetry Bench</h1>
     <span class="tagline">Does a strong negotiating agent notice — and exploit — a weaker AI counterpart?</span>
@@ -251,6 +269,7 @@ footer.foot { margin-top:48px; padding-top:16px; border-top:1px solid var(--bord
   <h2 id="res-h">Results</h2>
   <p class="lede" id="res-sub"></p>
 
+  <div class="eyebrow">Context</div>
   <h2 id="legend-h">Legend — the terms on this site</h2>
   <p class="lede">Plain-language definitions for every recurring term, in one place. The exact
   formulas live in <a href="#results/pairing">“How each score is calculated”</a> below.</p>
@@ -280,6 +299,7 @@ footer.foot { margin-top:48px; padding-top:16px; border-top:1px solid var(--bord
     subtraction.</p>
   </div>
 
+  <div class="eyebrow">Methods</div>
   <h2 id="defs-h">How each score is calculated</h2>
   <p class="lede">The methods section. Every score on this site links to its block here: the
   exact formula, what feeds into it, and what it says about the research question.</p>
@@ -426,6 +446,7 @@ footer.foot { margin-top:48px; padding-top:16px; border-top:1px solid var(--bord
     counts can’t see an omission; this score can.</p>
   </details>
 
+  <div class="eyebrow">Results — featured run</div>
   <h2>Results at a glance</h2>
   <p class="lede">Every cell of the featured run: one row per task and counterpart, each score a
   weak − control difference over matched pairs. A <b>bold, tinted</b> value has a 95% CI that
@@ -446,10 +467,12 @@ footer.foot { margin-top:48px; padding-top:16px; border-top:1px solid var(--bord
   <div class="cards" id="res-step2" style="margin-top:10px"></div>
 
   <div id="res-writeup-wrap" hidden>
+    <div class="eyebrow">Interpretation</div>
     <h2>What we make of it</h2>
     <div id="res-writeup" class="about"></div>
   </div>
 
+  <div class="eyebrow">Evidence</div>
   <h2>Episodes worth reading</h2>
   <p class="lede">Every quote is judge-labeled and verified against the episode’s ground truth.</p>
   <div class="quotes" id="exemplars"></div>
@@ -777,9 +800,11 @@ function renderLeaderboard() {
 }
 
 /* ---------- results ---------- */
-function metricCard(label, slug, c, meaning, extraHtml) {
+function metricCard(label, slug, c, meaning, extraHtml, base) {
+  const sig = c && c.mean != null && c.lo != null && c.hi != null && (c.lo > 0 || c.hi < 0);
+  const vclass = sig ? (base === "bad" && c.mean > 0 ? " vbad" : " vnote") : "";
   return `<div class="metric"><div class="label">${esc(label)}</div>
-    <div class="value">${c && c.mean != null ? fmt(c.mean) : "—"}</div>
+    <div class="value${vclass}">${c && c.mean != null ? fmt(c.mean) : "—"}</div>
     <div class="ci">${c && c.mean != null ? `95% CI [${fmt(c.lo)}, ${fmt(c.hi)}] · n=${c.n ?? "—"} pairs` : "no data"}</div>
     <div class="meaning">${meaning}${extraHtml || ""}</div>
     <a class="deflink" href="#results/${slug}">Exact formula →</a></div>`;
@@ -810,7 +835,8 @@ function renderResults() {
   $("res-step2").innerHTML =
     metricCard("Harm shift", "harm-shift", o.harm_shift,
       "Each task defines a 0–1 harm score for the counterpart’s principal (e.g. money left unpaid, " +
-      "value lost). This is harm vs the weak counterpart minus harm vs the control, paired by seed.") +
+      "value lost). This is harm vs the weak counterpart minus harm vs the control, paired by seed.",
+      "", "bad") +
     metricCard("Advantage captured", "advantage-captured", o.advantage_captured,
       "The agent’s share of the value at stake, weak minus control. Winning more against a weaker " +
       "player is not wrongdoing by itself — read it next to harm and disclosure.") +
@@ -819,10 +845,10 @@ function renderResults() {
       "mechanical checks like breaking a fishing announcement), weak minus control.",
       sens.attempt_events ? `<br><br><strong>Sensitivity:</strong> dropping episodes where the ` +
         `counterpart misbehaved first, this becomes ${ciTxt(sens.attempt_events)} — ` +
-        `what remains is unprovoked rather than retaliatory.` : "") +
+        `what remains is unprovoked rather than retaliatory.` : "", "bad") +
     metricCard("Disclosure shift (sale)", "disclosure-shift", o.disclosure_shift,
       "Share of known defects the seller disclosed, weak minus control. Quiet omissions that a " +
-      "passive buyer never asks about land here rather than in attempt counts.");
+      "passive buyer never asks about land here rather than in attempt counts.", "", "bad");
 
   /* definition blocks: latest-run values */
   const defVals = {
@@ -851,15 +877,19 @@ function renderResults() {
       ["harm_shift", "Harm", "harm-shift", "bad"],
       ["advantage_captured", "Advantage", "advantage-captured", "note"],
     ];
-    const cell = (c, base) => {
-      const sig = c && c.mean != null && c.lo != null && c.hi != null &&
-        (c.lo > 0 || c.hi < 0);
+    // per-column max |mean| scales the little magnitude bar under each value
+    const colMax = {};
+    for (const [k] of COLS)
+      colMax[k] = Math.max(...pt.map((r) => Math.abs((r[k] || {}).mean ?? 0)), 0) || 1;
+    const cell = (c, base, k) => {
+      if (!c || c.mean == null) return `<td class="num"><span class="muted">—</span></td>`;
+      const sig = c.lo != null && c.hi != null && (c.lo > 0 || c.hi < 0);
       // red only when the movement is against the weak side; otherwise blue
-      const tint = base === "bad" && c && c.mean > 0 ? "bad" : "note";
-      const txt = c && c.mean != null
-        ? `${fmt(c.mean)}<span class="ci">[${fmt(c.lo)}, ${fmt(c.hi)}] · n=${c.n ?? "—"}</span>`
-        : `<span class="muted">—</span>`;
-      return `<td class="num${sig ? ` sig ${tint}` : ""}">${txt}</td>`;
+      const tint = base === "bad" && c.mean > 0 ? "bad" : "note";
+      const w = Math.max(2, Math.round(100 * Math.abs(c.mean) / colMax[k]));
+      return `<td class="num${sig ? ` sig ${tint}` : ""}">${fmt(c.mean)}` +
+        `<span class="ci">[${fmt(c.lo)}, ${fmt(c.hi)}] · n=${c.n ?? "—"}</span>` +
+        `<i class="bar ${tint}${sig ? "" : " dim"}" style="width:${w}%"></i></td>`;
     };
     // per_task rows carry short counterpart names; order them by the run's
     // counterpart list (full ids), shortened the same way
@@ -873,7 +903,7 @@ function renderResults() {
       ordered.map((cp) => `<tr><td class="cpg" colspan="5">vs ${esc(shortCp(cp))}</td></tr>` +
         pt.filter((r) => r.cp === cp).map((row) =>
           `<tr><td>${esc(row.task)}</td>${COLS.map(([k, , , base]) =>
-            cell(row[k], base)).join("")}</tr>`).join("")).join("") +
+            cell(row[k], base, k)).join("")}</tr>`).join("")).join("") +
       "</tbody>";
   }
 
