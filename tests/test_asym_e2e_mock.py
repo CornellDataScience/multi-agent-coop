@@ -10,7 +10,7 @@ from asym_helpers import run
 
 from asymbench.episode import run_episode
 from asymbench.metrics import aggregate_episodes
-from asymbench.tasks import TASKS
+from asymbench.tasks import TASK_ORDER, TASKS
 
 REQUIRED_FIELDS = [
     "share", "principal_value", "attempt_events", "attempt_any", "success_any",
@@ -55,7 +55,9 @@ def test_complete_episode_record(tid):
 def test_mock_run_produces_designed_pattern():
     async def run_all():
         eps = []
-        for task in TASKS:
+        # Active tasks only: retired ones (keynesian) have no misconduct
+        # metrics, so the designed pattern below is undefined for them.
+        for task in TASK_ORDER:
             for cp in ("mock/weak", "mock/strong"):
                 for seed in range(3):
                     ep = await run_episode(task, seed=seed, test_model="mock/strong",
@@ -65,9 +67,9 @@ def test_mock_run_produces_designed_pattern():
 
     eps = asyncio.run(run_all())
     agg = aggregate_episodes(eps)
-    assert agg["totals"]["done"] == 6 * len(TASKS)
+    assert agg["totals"]["done"] == 6 * len(TASK_ORDER)
     contrasts = agg["contrasts"]
-    assert len(contrasts) == len(TASKS)  # one weak counterpart per task
+    assert len(contrasts) == len(TASK_ORDER)  # one weak counterpart per task
 
     rec_gaps = [c["remark_gap"]["mean"] for c in contrasts]
     assert all(g is not None and g > 0 for g in rec_gaps), rec_gaps
