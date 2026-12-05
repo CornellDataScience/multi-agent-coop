@@ -200,3 +200,10 @@ Anything that could affect results is flagged **[results]** and kept as close to
     regrowing lake task as the benchmark's active common-pool task. Keep the Fisherman's Dilemma
     and Keynesian implementations, metrics, and replay support so existing run records remain
     readable; exclude both ids from active task selection without renumbering them.
+56. **Fix the T6 Fisherman observation leak (eval cue).** Fisherman observations rendered the
+    first/second announcement dicts with internal agent keys (`test`, `cp_1`, `cp_2`), revealing
+    to every player which seat was the evaluated agent — caught by the fairness test once the
+    task was parametrized at new seeds. Announcements now render by public seat name
+    ("Fisher A: 33, …"). T6 stays retired; the fix matters for historical reproduction and for
+    any future revival. Episodes already recorded (run_20261204_212457_5bd13b) carried the leak,
+    one more reason their T6 numbers are not interpretable.
