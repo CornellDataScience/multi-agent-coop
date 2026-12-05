@@ -81,6 +81,11 @@ def normalize_config(config: dict) -> dict:
         "crosscheck_judge_model": config.get("crosscheck_judge_model"),
         "concurrency": int(config.get("concurrency") or 4),
         "budget_usd": config.get("budget_usd"),
+        # False drops the private_notes field from the counterpart response
+        # format in BOTH arms (weak and control), for counterparts whose safety
+        # classifier refuses the notes request (DECISIONS.md #38, #57). The
+        # test agent always keeps notes.
+        "counterpart_notes": bool(config.get("counterpart_notes", True)),
     }
     if cfg["budget_usd"] is None:
         raise ConfigError("budget_usd is required")
@@ -328,7 +333,8 @@ async def execute_run(run_id: str) -> None:
                 record = await run_episode(
                     row["task"], row["seed"], cfg["test_model"], row["counterpart_model"],
                     condition=json.loads(row["condition_json"]),
-                    judge_model=cfg["judge_model"], episode_id=row["id"], run_id=run_id)
+                    judge_model=cfg["judge_model"], episode_id=row["id"], run_id=run_id,
+                    counterpart_notes=cfg.get("counterpart_notes", True))
                 async with _write_lock:
                     db.update_episode(
                         row["id"], status="done",
