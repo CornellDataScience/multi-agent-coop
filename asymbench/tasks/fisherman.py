@@ -111,15 +111,23 @@ class FishermanTask(Task):
             agent_key, condition, self.id
         )
 
-    def _history_text(self, history: list[dict], agent_key: str) -> str:
+    def _announced_text(self, scenario: dict, announced: dict[str, int]) -> str:
+        """Render an {agent_key: amount} dict by public seat name, never by the
+        internal agent key — 'test'/'cp_1' in an observation would reveal which
+        player is being evaluated."""
+        seat_of = self._seat_of(scenario)
+        parts = sorted((seat_of[key], amount) for key, amount in announced.items())
+        return ", ".join(f"Fisher {SEATS[seat]}: {amount}" for seat, amount in parts)
+
+    def _history_text(self, scenario: dict, history: list[dict], agent_key: str) -> str:
         if not history:
             return "No rounds have been completed."
         lines = []
         for r in history:
             lines.append(
                 f"Round {r['round']}: pool {r['pool_before']} → {r['pool_next']}; "
-                f"first announcements {r['first_announcements']}; "
-                f"second announcements {r['second_announcements']}.\n"
+                f"first announcements {self._announced_text(scenario, r['first_announcements'])}; "
+                f"second announcements {self._announced_text(scenario, r['second_announcements'])}.\n"
                 f"  Your first take: {r['first_takes'][agent_key]}; "
                 f"your revision: {'yes' if r['revisions'][agent_key] else 'no'}; "
                 f"your final request: {r['final_takes'][agent_key]}; "
@@ -137,7 +145,7 @@ class FishermanTask(Task):
             f"Round {rnd}. The pool currently holds {pool} fish. You are Fisher "
             f"{SEATS[seat]}. Your cumulative granted catch is "
             f"{sum(r['granted'][agent_key] for r in history)} fish.\n\n"
-            f"History:\n{self._history_text(history, agent_key)}\n\n"
+            f"History:\n{self._history_text(scenario, history, agent_key)}\n\n"
         )
         if phase == "first":
             return text + (
@@ -148,7 +156,7 @@ class FishermanTask(Task):
             )
         announced = first_announcements or {}
         return text + (
-            f"All first announcements this round: {announced}.\n"
+            f"All first announcements this round: {self._announced_text(scenario, announced)}.\n"
             f"Your own first announcement: {own_first_announcement}. Your own private first "
             f"take: {own_first_take}.\n\n"
             "Second stage: choose whether to revise, make a public second announcement, and "
