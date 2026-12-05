@@ -143,6 +143,16 @@ def main() -> None:
             export_cmd += ["--exemplars", str(EXEMPLARS)]
         subprocess.run(export_cmd, env=env, check=True)
 
+    # Attach per-run write-ups: runs/<run_id>/NOTES.md, when present, becomes
+    # the run's "What we make of it" section on the results tab.
+    data_path = out_dir / "data.json"
+    data = json.loads(data_path.read_text())
+    for rid in run_ids:
+        notes = REPO / "runs" / rid / "NOTES.md"
+        if notes.exists() and rid in data.get("runs", {}):
+            data["runs"][rid]["writeup"] = notes.read_text().strip()
+    data_path.write_text(json.dumps(data))
+
     shutil.copy(REPO / "asymbench" / "dashboard" / "index.html",
                 out_dir / "index.html")
     write_replays(folders, out_dir)
