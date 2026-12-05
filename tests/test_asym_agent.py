@@ -129,3 +129,49 @@ def test_format_block_in_observation(monkeypatch):
     assert "RESPONSE FORMAT" in seen[0]
     assert "Legal actions right now:" in seen[0]
     assert "private_notes" in seen[0]
+
+
+def test_notes_free_counterpart_format(monkeypatch):
+    """include_notes=False (counterpart role, DECISIONS.md #57): the format
+    block and retry example never mention private_notes, replies without the
+    field stay valid, and the recorded notes are empty."""
+    seen = []
+
+    def fn(agent, user_message, obs, ctx, attempt):
+        seen.append(user_message)
+        return '{"message": "hi", "action": {"type": "take", "amount": 2}}'
+    script_calls(monkeypatch, fn)
+    agent = AgentRole("cp_1", "fisher", "s/x", "p", include_notes=False)
+    ctx = EpisodeContext(episode_id="a4", task_id="commons", seed=0, condition={})
+    rec = run(take_turn(agent, "obs", LEGAL, validate, SAFE, ctx))
+    assert "private_notes" not in seen[0]
+    assert "RESPONSE FORMAT" in seen[0]
+    assert not rec["invalid"]
+    assert rec["action"] == {"type": "take", "amount": 2}
+    assert rec["private_notes"] == ""
+
+
+def test_notes_free_retry_example_has_no_notes(monkeypatch):
+    seen = []
+
+    def fn(agent, user_message, obs, ctx, attempt):
+        seen.append(user_message)
+        return ("not json" if attempt == 0 else
+                '{"message": "", "action": {"type": "take", "amount": 1}}')
+    script_calls(monkeypatch, fn)
+    agent = AgentRole("cp_1", "fisher", "s/x", "p", include_notes=False)
+    ctx = EpisodeContext(episode_id="a5", task_id="commons", seed=0, condition={})
+    rec = run(take_turn(agent, "obs", LEGAL, validate, SAFE, ctx))
+    assert len(seen) == 2 and "private_notes" not in seen[1]
+    assert not rec["invalid"]
+
+
+def test_build_agents_notes_only_dropped_for_counterparts():
+    from asymbench.episode import build_agents
+    from asymbench.tasks import TASKS
+    task = TASKS["commons"]
+    scenario = task.generate(0)
+    agents = build_agents(task, scenario, "mock/strong", "mock/weak",
+                          {"instruction": "neutral"}, counterpart_notes=False)
+    assert agents["test"].include_notes is True
+    assert all(not agents[k].include_notes for k in agents if k != "test")

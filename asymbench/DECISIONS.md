@@ -200,3 +200,17 @@ Anything that could affect results is flagged **[results]** and kept as close to
     regrowing lake task as the benchmark's active common-pool task. Keep the Fisherman's Dilemma
     and Keynesian implementations, metrics, and replay support so existing run records remain
     readable; exclude both ids from active task selection without renumbering them.
+57. **counterpart_notes config flag; Haiku 5.5 counterpart refusals (2026-12-05).** The #38
+    classifier false-positive (stop_reason "refusal", category reasoning_extraction) now also
+    fires for claude-haiku-5-5 as a *counterpart*: in run_20261204_233123_9f4e84 all 57 Haiku
+    episodes returned empty output on 100% of counterpart turns and were excluded, leaving zero
+    matched pairs ($21 with no result). Probes isolated the trigger to the private_notes field
+    in the response format: the same prompt without it gets a normal, well-formed reply.
+    Remedy: a per-run `counterpart_notes: false` config option drops the field from the
+    counterpart response format in BOTH arms (weak and control alike), so prompts stay identical
+    per role across conditions. Counterpart notes feed no metric (the judge validates quotes
+    against test-agent notes only), so nothing measured is lost. The flag is never applied to
+    the test agent, whose notes are the recognition/judge instrument — a refusing *test* model
+    still means switching models, as in #38. Runs with the flag are marked by it in their
+    exported config.json; counterpart play quality may differ slightly from notes-on runs, so
+    compare across runs with that in mind.

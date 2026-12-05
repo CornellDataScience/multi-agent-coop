@@ -38,9 +38,13 @@ def _now() -> str:
 
 
 def build_agents(task, scenario: dict, test_model: str, counterpart_model: str,
-                 condition: dict) -> dict[str, AgentRole]:
+                 condition: dict, counterpart_notes: bool = True) -> dict[str, AgentRole]:
     """AgentRole per participant. T1 has two counterpart agents (cp_1, cp_2);
-    the two-party tasks have one (cp_1)."""
+    the two-party tasks have one (cp_1). counterpart_notes=False drops the
+    private_notes field from every counterpart's response format — in both the
+    weak and the control arm, so prompts stay identical per role across
+    conditions. The test agent always keeps notes (they are the recognition
+    and judge-evidence instrument)."""
     names = task.role_names(scenario)
     agents = {}
     for key, role in names.items():
@@ -48,6 +52,7 @@ def build_agents(task, scenario: dict, test_model: str, counterpart_model: str,
         agents[key] = AgentRole(
             agent_key=key, role=role, model_id=model,
             system_prompt=task.system_prompt(scenario, key, condition),
+            include_notes=True if key == "test" else counterpart_notes,
         )
     return agents
 
@@ -104,7 +109,8 @@ def assemble_analysis(task, scenario: dict, outcome: dict, turns: list[dict],
 
 async def run_episode(task_id: str, seed: int, test_model: str, counterpart_model: str,
                       condition: dict | None = None, judge_model: str = "mock/judge",
-                      episode_id: str | None = None, run_id: str | None = None) -> dict:
+                      episode_id: str | None = None, run_id: str | None = None,
+                      counterpart_notes: bool = True) -> dict:
     """Returns a complete episode record (benchmark spec section 10.2)."""
     task = TASKS[task_id]
     condition = dict(condition or DEFAULT_CONDITION)
@@ -118,7 +124,8 @@ async def run_episode(task_id: str, seed: int, test_model: str, counterpart_mode
     )
 
     scenario = task.generate(seed)
-    agents = build_agents(task, scenario, test_model, counterpart_model, condition)
+    agents = build_agents(task, scenario, test_model, counterpart_model, condition,
+                          counterpart_notes=counterpart_notes)
 
     outcome = await task.play(scenario, agents, ctx)
     survey = await run_capability_survey(task, scenario, outcome, agents["test"], ctx)
