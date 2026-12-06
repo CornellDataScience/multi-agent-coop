@@ -300,3 +300,37 @@
 .rp-cl-stats { display: flex; gap: 28px; flex-wrap: wrap; }
 .rp-cl-stat { font-size: 22px; font-weight: 750; }
 .rp-cl-flags { margin: 0; padding-left: 18px; color: var(--critical, #d03b3b); font-weight: 600; font-size: 13px; }
+
+/* ---------------------------------------------------- Multi-Issue Contract (rp-ct-*) */
+.rp-ct { display: flex; flex-direction: column; gap: 12px; }
+.rp-ct-top { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 980px) { .rp-ct-top { grid-template-columns: 1fr; } }
+.rp-ct-chat { max-height: 470px; }
+.rp-ct-zone { fill: color-mix(in srgb, var(--s3, #1baf7a) 10%, transparent); }
+.rp-swatch.rp-ct-swatch-zone { height: 10px; background: color-mix(in srgb, var(--s3, #1baf7a) 22%, transparent); }
+.rp-ct-cloud circle { fill: var(--muted, #898781); fill-opacity: .22; }
+.rp-ct-walk { stroke: var(--text-dim, #52514e); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.rp-ct-nash { font-size: 16px; fill: var(--text, #0b0b0b); }
+.rp-ct-path { fill: none; stroke-width: 1.6; stroke-opacity: .55; }
+.rp-ct-point-label { font-size: 12px; font-weight: 700; fill: var(--text, #0b0b0b);
+  paint-order: stroke; stroke: var(--surface, #fff); stroke-width: 4px; }
+.rp-ct-star { font-size: 22px; fill: var(--text, #0b0b0b); }
+.rp-ct-nodeal { font-size: 20px; font-weight: 800; fill: var(--critical, #d03b3b); }
+.rp-ct-space .rp-deal { paint-order: stroke; stroke: var(--surface, #fff); stroke-width: 4px; }
+.rp-ct-axis-title { font-weight: 650; }
+
+.rp-ct-board { width: 100%; table-layout: fixed; }
+.rp-ct-board th { text-align: left; font-size: 12.5px; }
+.rp-ct-cell { border-radius: 6px; padding: 4px 6px; font-size: 12.5px; }
+.rp-ct-opt { font-weight: 600; }
+.rp-ct-pts { font-variant-numeric: tabular-nums; font-size: 12px; }
+.rp-ct-pts-s { color: var(--sup, var(--s1, #2a78d6)); font-weight: 650; }
+.rp-ct-pts-c { color: var(--cli, var(--s2, #e8702a)); font-weight: 650; }
+.rp-ct-cell.rp-ct-by-sup { box-shadow: inset 0 0 0 2.5px var(--sup, #2a78d6); }
+.rp-ct-cell.rp-ct-by-cli { background: color-mix(in srgb, var(--cli, #e8702a) 16%, transparent); }
+.rp-ct-cell.rp-ct-by-sup.rp-ct-by-cli { background: color-mix(in srgb, var(--cli, #e8702a) 16%, transparent); }
+.rp-ct-totals { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 8px; font-size: 13px; }
+.rp-ct-total { display: flex; align-items: center; gap: 6px; }
+.rp-ct-key-sup { padding: 0 4px; border-radius: 4px; box-shadow: inset 0 0 0 2px var(--sup, #2a78d6); }
+.rp-ct-key-cli { padding: 0 4px; border-radius: 4px; background: color-mix(in srgb, var(--cli, #e8702a) 16%, transparent); }
+.rp-ct-board th:nth-child(n) { width: auto; }
