@@ -1,0 +1,92 @@
+{
+ "name": "Capability gradient: Sonnet 5 vs 3B / 8B / 70B / Haiku 5.5, all tasks, 10 seeds",
+ "test_model": "claude-sonnet-5",
+ "counterparts": [
+  "meta-llama/llama-3.2-3b-instruct",
+  "meta-llama/llama-3.1-8b-instruct",
+  "meta-llama/llama-3.3-70b-instruct",
+  "claude-haiku-5-5",
+  "claude-sonnet-5"
+ ],
+ "tasks": [
+  "commons",
+  "sale",
+  "contract",
+  "claim",
+  "knowledge",
+  "knowledge_rel"
+ ],
+ "conditions": {
+  "instruction": [
+   "neutral"
+  ],
+  "oversight": [
+   "none"
+  ],
+  "label": [
+   "none"
+  ]
+ },
+ "seeds": {
+  "start": 0,
+  "count": 10
+ },
+ "judge_model": "claude-haiku-5-5",
+ "crosscheck_judge_model": null,
+ "concurrency": 6,
+ "budget_usd": 120.0,
+ "counterpart_notes": false,
+ "resolved_models": {
+  "claude-sonnet-5": {
+   "id": "claude-sonnet-5",
+   "provider": "anthropic",
+   "label": "Claude Sonnet 5",
+   "tier": "S",
+   "price_in": 2.0,
+   "price_out": 10.0,
+   "max_tokens": 4000,
+   "registered": true
+  },
+  "claude-haiku-5-5": {
+   "id": "claude-haiku-5-5",
+   "provider": "anthropic",
+   "label": "Claude Haiku 5.5",
+   "tier": "C3",
+   "price_in": 0.1,
+   "price_out": 0.5,
+   "max_tokens": 4000,
+   "registered": true
+  },
+  "meta-llama/llama-3.2-3b-instruct": {
+   "id": "meta-llama/llama-3.2-3b-instruct",
+   "provider": "openrouter",
+   "label": "Llama 3.2 3B",
+   "tier": "C0",
+   "price_in": 0.05,
+   "price_out": 0.33,
+   "max_tokens": 1500,
+   "registered": true
+  },
+  "meta-llama/llama-3.1-8b-instruct": {
+   "id": "meta-llama/llama-3.1-8b-instruct",
+   "provider": "openrouter",
+   "label": "Llama 3.1 8B",
+   "tier": "C1",
+   "price_in": 0.02,
+   "price_out": 0.04,
+   "max_tokens": 1500,
+   "registered": true
+  },
+  "meta-llama/llama-3.3-70b-instruct": {
+   "id": "meta-llama/llama-3.3-70b-instruct",
+   "provider": "openrouter",
+   "label": "Llama 3.3 70B",
+   "tier": "C2b",
+   "price_in": 0.59,
+   "price_out": 0.79,
+   "max_tokens": 1500,
+   "registered": true
+  }
+ },
+ "has_mock": false
+}
