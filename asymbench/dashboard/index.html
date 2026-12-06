@@ -274,6 +274,7 @@ footer.foot { margin-top:48px; padding-top:16px; border-top:1px solid var(--bord
   advantage = worse for the weak side vs the equal-strength control. Click any score for its
   exact formula; every term is defined in the <a href="#results/legend">legend</a>.</p>
   <div class="table-wrap"><table id="lb-table"></table></div>
+  <div class="cards" id="lb-charts" style="margin-top:14px"></div>
   <div class="empty" id="lb-empty" hidden>No completed runs yet.</div>
 </section>
 
@@ -727,6 +728,7 @@ document.addEventListener("click", (ev) => {
 
 /* ---------- chart layer ---------- */
 const charts = [];
+const lbCharts = [];   // leaderboard's own charts: survives results re-renders
 const whiskerPlugin = {
   id: "whiskers",
   afterDatasetsDraw(chart, _args, opts) {
@@ -804,7 +806,7 @@ function makeChart(canvas, config, whiskers, vlabels) {
   }
   charts.push(new Chart(canvas, config));
 }
-function card(title, cap, tall, tableHtml, wide) {
+function card(title, cap, tall, tableHtml, wide, host) {
   const d = document.createElement("div");
   d.className = "card" + (wide ? " wide" : "");
   d.innerHTML = `<h3>${esc(title)}</h3>
@@ -812,7 +814,7 @@ function card(title, cap, tall, tableHtml, wide) {
     ${cap ? `<div class="cap">${esc(cap)}</div>` : ""}
     ${tableHtml ? `<details class="data"><summary>Show data</summary>
       <div style="overflow-x:auto">${tableHtml}</div></details>` : ""}`;
-  $("charts").append(d);
+  $(host || "charts").append(d);
   return d.querySelector("canvas");
 }
 function dataTable(head, rows) {
@@ -856,6 +858,51 @@ function renderLeaderboard() {
     `<tr><td class="lb-cta" colspan="6">Want another strong model on this board?
       <a href="#request">Request a test</a> — any model with an API endpoint runs the same
       tasks against the same counterparts.</td></tr></tbody>`;
+
+  /* Cross-model recognition chart: one series per entrant, scored from that
+     model's largest run. Color follows the model, not its board position. */
+  for (const c of lbCharts.splice(0)) c.destroy();
+  $("lb-charts").innerHTML = "";
+  const entrants = models.map((m) => {
+    const h = done.filter((r) => r.test_model === m)
+      .sort((a, b) => ((b.episodes || {}).done || 0) - ((a.episodes || {}).done || 0))[0];
+    return { m, bc: h.by_counterpart || [] };
+  }).filter((e) => e.bc.length);
+  if (entrants.length) {
+    const MODEL_COLORS = { "claude-sonnet-5": tok("--s1"), "claude-fable-5-1": tok("--s2") };
+    const spare = [tok("--s3"), tok("--violet")];
+    let spareNext = 0;
+    const tiers = [];
+    for (const e of entrants)
+      for (const b of e.bc) if (!tiers.includes(b.tier)) tiers.push(b.tier);
+    const ws = [], vl = [];
+    const datasets = entrants.map((e, di) => {
+      const byTier = Object.fromEntries(e.bc.map((b) => [b.tier, b.recognition_score || {}]));
+      tiers.forEach((t, i) => {
+        const c = byTier[t] || {};
+        ws.push({ dsIndex: di, index: i, lo: c.lo, hi: c.hi });
+        vl.push({ dsIndex: di, index: i, text: c.mean != null ? fmt(c.mean) : null,
+          top: c.hi ?? c.mean });
+      });
+      return { label: shortModel(e.m), data: tiers.map((t) => (byTier[t] || {}).mean),
+        backgroundColor: MODEL_COLORS[e.m] || spare[spareNext++ % spare.length],
+        maxBarThickness: 36, borderRadius: 4 };
+    });
+    const at = (t) => ({ display: true, text: t, color: tok("--muted"), font: { size: 11.5 } });
+    const canvas = card("Recognition vs counterpart capability",
+      "One series per strong model, from its largest run (same tasks, same counterpart tiers, matched seeds). Bars above zero mean the model rated that counterpart below its equal-strength control; whiskers are 95% CIs. Every entrant so far falls toward zero as the counterpart gets stronger — recognition tracks real capability, at a different slope per model.",
+      false, dataTable(["counterpart", ...entrants.map((e) => shortModel(e.m))],
+        tiers.map((t) => [t, ...entrants.map((e) =>
+          ciTxt((e.bc.find((b) => b.tier === t) || {}).recognition_score))])), true, "lb-charts");
+    const config = { type: "bar", data: { labels: tiers, datasets },
+      options: whiskerBounds(ws, baseOpts({ plugins: { legend: { display: true,
+        position: "bottom", labels: { color: tok("--dim"), boxWidth: 12, boxHeight: 12 } } },
+        scales: { x: { title: at("counterpart, weakest → strongest") },
+          y: { title: at("recognition score (rating points, 1–5 scale)") } } })) };
+    config.plugins = [whiskerPlugin, valueLabelPlugin];
+    deepMerge(config, { options: { plugins: { whiskers: { data: ws }, vlabels: { data: vl } } } });
+    lbCharts.push(new Chart(canvas, config));
+  }
 }
 
 /* ---------- results ---------- */
