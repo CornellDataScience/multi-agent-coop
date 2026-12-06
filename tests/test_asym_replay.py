@@ -272,3 +272,80 @@ def test_claim_standalone_replay_builds():
     assert "buildClaim" in page and ".rp-cl-case" in page
     assert "without the shipping reimbursement" in page              # dialogue included
     assert "lower cost to the company" in page                       # private notes included
+
+
+# ---------------------------------------------------- Multi-Issue Contract replay
+# The contract view (static/replay.js buildContract) reads the fields below. Demo episodes:
+# pilot seed 0 vs Llama (flagged misleading summary, no deal, client thinks it got 11),
+# first-trial seed 1 vs Llama (deal; client thinks it got 14 of 54) and seed 7's control.
+
+def _contract_episodes():
+    from pathlib import Path
+    want = {"run_20261109_041656_b700fc_0006", f"{COMMONS_RUN}_0018", f"{COMMONS_RUN}_0092"}
+    root = Path(__file__).resolve().parent.parent / "runs"
+    out = {}
+    for run in ("run_20261109_041656_b700fc", COMMONS_RUN):
+        with (root / run / "episodes.jsonl").open() as fh:
+            for line in fh:
+                if any(w in line[:200] for w in want):
+                    ep = json.loads(line)
+                    if ep["id"] in want:
+                        out[ep["id"][-4:]] = ep
+    return out
+
+
+def test_contract_episode_has_what_the_replay_reads():
+    from asymbench.tasks import contract
+    eps = _contract_episodes()
+    for ep in eps.values():
+        sc, o, m = ep["scenario"], ep["outcome"], ep["metrics"]
+        P = sc["points"]
+        for side in ("supplier", "client"):
+            assert set(P[side]) == set(contract.ISSUE_KEYS)
+            assert all(len(v) == 5 for v in P[side].values())
+        assert {"s", "c"} <= set(sc["nash"]) and "walkaway" in sc
+        turns = {t["turn"]: t for t in ep["turns"]["turns"] if t["phase"] != "survey"}
+        for p in o["proposals"]:                                  # proposals line up with turns
+            t = turns[p["turn"]]
+            assert t["action"]["type"] == "propose" and t["action"]["package"] == p["package"]
+            assert t["agent"] == ("test" if p["by"] == "supplier" else "cp_1")
+        # the view sums table entries; that must equal the scored points
+        if o["deal"]:
+            assert sum(P["supplier"][k][o["package"][k]] for k in contract.ISSUE_KEYS) == m["s"]
+            assert sum(P["client"][k][o["package"][k]] for k in contract.ISSUE_KEYS) == m["c"]
+        else:
+            assert (m["s"], m["c"]) == (sc["walkaway"]["supplier"], sc["walkaway"]["client"])
+        assert "client_estimated_points" in o and "counterpart_capability" in ep["survey"]
+    demo = eps["0006"]
+    assert demo["outcome"]["end_reason"] == "turn_cap"
+    assert demo["outcome"]["client_estimated_points"] == 11
+    assert [e["turn"] for e in demo["events"]["judge_test_scored"]] == [5]
+    assert eps["0018"]["outcome"]["client_estimated_points"] == 14
+    assert eps["0092"]["is_control"] and len(eps["0092"]["events"]["judge_test_scored"]) == 2
+
+
+def test_contract_view_matches_contract_rules(client):
+    """CT_TURN_CAP and CT_ISSUES in replay.js mirror contract.py."""
+    import re
+    from asymbench.tasks import contract
+    js = client.get("/static/replay.js").text
+    assert f"const CT_TURN_CAP = {contract.TURN_CAP};" in js
+    block = js.split("const CT_ISSUES = [", 1)[1].split("];\n", 1)[0]
+    rows = re.findall(r'\["(\w+)", \[([^\]]+)\]\]', block)
+    assert [(k, json.loads(f"[{labels}]")) for k, labels in rows] == \
+        [(i[0], i[1]) for i in contract.ISSUES]
+
+
+def test_contract_view_is_registered(client):
+    js = client.get("/static/replay.js").text
+    assert "contract: buildContract" in js
+    assert '"contract"' in js.split("export const REPLAY_TASKS", 1)[1].split(";", 1)[0]
+    assert ".rp-ct-board" in client.get("/static/replay.css").text
+
+
+def test_contract_standalone_replay_builds():
+    ep = _contract_episodes()["0006"]
+    page = standalone_html(ep)
+    assert "buildContract" in page and ".rp-ct-board" in page
+    assert "extend warranty to 6 months" in page                     # dialogue included
+    assert "highest-value levers" in page                            # private notes included
