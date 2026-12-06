@@ -9,6 +9,7 @@
 # site — see runs/README.md for the full publish workflow.
 
 run_20261205_074535_9f5e95  # capability gradient: Sonnet 5 vs 3B/8B/70B/Haiku 5.5, 6 tasks x 10 seeds (Phoebe, issue #15)
+run_20261206_154728_35d75f  # second entrant: Fable 5.1, same grid as gradient at 3 seeds
 run_20261109_195350_7c8efd  # first trial: Sonnet 5 vs Llama 3.1 8B / gpt-oss-20b, 4 tasks x 10 seeds
 run_20261109_041656_b700fc  # pilot: same grid at 3 seeds
 run_20261114_003607_0d7cfb  # T5 knowledge commons: Sonnet 5 vs Haiku 5.5, 5 seeds (Connie)
