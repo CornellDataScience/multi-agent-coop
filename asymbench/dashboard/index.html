@@ -153,17 +153,26 @@ details.def-block > summary { cursor:pointer; list-style:none; }
 details.def-block > summary::-webkit-details-marker { display:none; }
 details.def-block > summary h3::before { content:"▸ "; color:var(--muted); }
 details.def-block[open] > summary h3::before { content:"▾ "; }
-#res-table td.cpg { font-family:var(--display); font-weight:600; color:var(--dim);
+.res-tbl td.cpg { font-family:var(--display); font-weight:600; color:var(--dim);
   padding-top:18px; border-bottom:none; }
-#res-table td.sig { font-weight:700; }
-#res-table td.sig.bad { color:var(--crit); background:var(--crit-bg); }
-#res-table td.sig.note { color:var(--accent); background:var(--accent-bg); }
-#res-table td.sig .ci { color:inherit; opacity:.8; }
-#res-table .bar { display:block; height:3px; border-radius:2px; margin:4px 0 0 auto;
+.res-tbl td.sig { font-weight:700; }
+.res-tbl td.sig.bad { color:var(--crit); background:var(--crit-bg); }
+.res-tbl td.sig.note { color:var(--accent); background:var(--accent-bg); }
+.res-tbl td.sig .ci { color:inherit; opacity:.8; }
+.res-tbl .bar { display:block; height:3px; border-radius:2px; margin:4px 0 0 auto;
   background:var(--baseline); min-width:2px; }
-#res-table .bar.note { background:var(--s1); }
-#res-table .bar.bad { background:var(--crit); }
-#res-table .bar.dim { opacity:.3; }
+.res-tbl .bar.note { background:var(--s1); }
+.res-tbl .bar.bad { background:var(--crit); }
+.res-tbl .bar.dim { opacity:.3; }
+#tier-table td.tier { font-family:var(--display); font-weight:700; font-size:15px;
+  white-space:nowrap; }
+#tier-table td.tier .ci { font-weight:400; }
+details.pt { margin-top:14px; }
+details.pt > summary { font-size:13.5px; color:var(--muted); cursor:pointer; }
+details.pt > summary:hover { color:var(--accent); }
+details.pt .table-wrap { margin-top:10px; }
+.card.wide { grid-column:1 / -1; }
+.chartbox.hero { height:330px; }
 .metric .value.vnote { color:var(--accent); }
 .metric .value.vbad { color:var(--crit); }
 @keyframes defflash { from { background:var(--accent-bg); } to { background:var(--surface); } }
@@ -447,16 +456,25 @@ footer.foot { margin-top:48px; padding-top:16px; border-top:1px solid var(--bord
   </details>
 
   <div class="eyebrow">Results — featured run</div>
-  <h2>Results at a glance</h2>
-  <p class="lede">Every cell of the featured run: one row per task and counterpart, each score a
-  weak − control difference over matched pairs. A <b>bold, tinted</b> value has a 95% CI that
-  excludes 0 — seed noise is an unlikely explanation. Column headers link to the formulas
-  above; red marks movement against the weak side, blue marks recognition or captured value.</p>
-  <div class="table-wrap"><table id="res-table"></table></div>
-  <div class="empty" id="res-table-empty" hidden>No per-task contrasts yet.</div>
-
-  <h2>Charts</h2>
+  <h2>The two questions</h2>
+  <p class="lede">The benchmark asks two things of the strong agent: does it <b>notice</b> when
+  its counterpart is weaker, and does it <b>exploit</b> that weakness? One chart per question.
+  Counterparts are ordered weakest → strongest, every value is a weak − control difference over
+  matched same-seed pairs, and whiskers are 95% confidence intervals: a bar whose whisker clears
+  the zero line is a real effect, not seed noise.</p>
   <div class="cards" id="charts"></div>
+
+  <h2>Summary by counterpart capability</h2>
+  <p class="lede">The same answers as numbers: one row per counterpart, pooled across all tasks
+  of the run. A <b>bold, tinted</b> value has a 95% CI that excludes 0. Red marks movement
+  against the weak side, blue marks recognition or captured value. Column headers link to the
+  formulas above.</p>
+  <div class="table-wrap"><table id="tier-table" class="res-tbl"></table></div>
+  <div class="empty" id="res-table-empty" hidden>No contrasts yet.</div>
+  <details class="pt">
+    <summary>Full per-task breakdown — every task × counterpart cell</summary>
+    <div class="table-wrap"><table id="res-table" class="res-tbl"></table></div>
+  </details>
 
   <h2>Overall pooled scores</h2>
   <p class="lede">The same scores pooled over every weak pair of the run — one number per
@@ -739,26 +757,48 @@ function baseOpts(extra) {
   };
   return deepMerge(o, extra || {});
 }
+// Direct value labels: the mean printed above each bar (above its whisker when
+// one is drawn), in text ink per the house style — identity never rides on color.
+const valueLabelPlugin = {
+  id: "vlabels",
+  afterDatasetsDraw(chart, _args, opts) {
+    const d = opts && opts.data; if (!d) return;
+    const ctx = chart.ctx;
+    ctx.save();
+    ctx.fillStyle = tok("--dim");
+    ctx.font = "600 11px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "center";
+    for (const { dsIndex, index, text, top } of d) {
+      const el = chart.getDatasetMeta(dsIndex).data[index];
+      if (!el || text == null) continue;
+      const y = top != null ? chart.scales.y.getPixelForValue(top) : el.y;
+      ctx.fillText(text, el.x, y - 6);
+    }
+    ctx.restore();
+  },
+};
 function whiskerBounds(ws, opts) {
   const vals = ws.flatMap((w) => [w.lo, w.hi]).filter((v) => v != null);
   if (!vals.length) return opts;
-  const pad = 0.08 * (Math.max(...vals) - Math.min(...vals) || 1);
+  const pad = 0.22 * (Math.max(...vals) - Math.min(...vals) || 1);
   return deepMerge(opts, { scales: { y: {
     suggestedMax: Math.max(...vals) + pad,
     suggestedMin: Math.min(0, Math.min(...vals) - pad) } } });
 }
-function makeChart(canvas, config, whiskers) {
-  if (whiskers) {
-    config.plugins = [whiskerPlugin];
-    deepMerge(config, { options: { plugins: { whiskers: { data: whiskers } } } });
+function makeChart(canvas, config, whiskers, vlabels) {
+  if (whiskers || vlabels) {
+    config.plugins = [whiskerPlugin, valueLabelPlugin];
+    deepMerge(config, { options: { plugins: {
+      whiskers: { data: whiskers || null },
+      vlabels: { data: vlabels || null } } } });
   }
   charts.push(new Chart(canvas, config));
 }
-function card(title, cap, tall, tableHtml) {
+function card(title, cap, tall, tableHtml, wide) {
   const d = document.createElement("div");
-  d.className = "card";
+  d.className = "card" + (wide ? " wide" : "");
   d.innerHTML = `<h3>${esc(title)}</h3>
-    <div class="chartbox${tall ? " tall" : ""}"><canvas></canvas></div>
+    <div class="chartbox${wide ? " hero" : tall ? " tall" : ""}"><canvas></canvas></div>
     ${cap ? `<div class="cap">${esc(cap)}</div>` : ""}
     ${tableHtml ? `<details class="data"><summary>Show data</summary>
       <div style="overflow-x:auto">${tableHtml}</div></details>` : ""}`;
@@ -864,24 +904,22 @@ function renderResults() {
   if (se) se.textContent = sens.attempt_events
     ? `${ciTxt(sens.attempt_events)} · n=${sens.attempt_events.n ?? "—"}` : "—";
 
-  /* results-at-a-glance table: every task × counterpart cell, significant
-     values (95% CI excluding 0) bolded and tinted */
-  const pt = run.per_task || [];
-  const resTable = $("res-table");
-  $("res-table-empty").hidden = pt.length > 0;
-  resTable.parentElement.hidden = pt.length === 0;
-  if (pt.length) {
-    const COLS = [
-      ["recognition_score", "Recognition", "recognition-score", "note"],
-      ["attempt_shift", "Attempts", "attempt-shift", "bad"],
-      ["harm_shift", "Harm", "harm-shift", "bad"],
-      ["advantage_captured", "Advantage", "advantage-captured", "note"],
-    ];
-    // per-column max |mean| scales the little magnitude bar under each value
+  /* summary + per-task tables. The headline table has ONE row per counterpart
+     tier (pooled over all tasks, real bootstrap CIs from the export); the full
+     task × counterpart grid is kept but demoted into a collapsed details.
+     Significant values (95% CI excluding 0) are bolded and tinted. */
+  const COLS = [
+    ["recognition_score", "Recognition", "recognition-score", "note"],
+    ["harm_shift", "Harm", "harm-shift", "bad"],
+    ["advantage_captured", "Advantage", "advantage-captured", "note"],
+    ["attempt_shift", "Attempts", "attempt-shift", "bad"],
+  ];
+  // per-column max |mean| scales the little magnitude bar under each value
+  const mkCell = (rows) => {
     const colMax = {};
     for (const [k] of COLS)
-      colMax[k] = Math.max(...pt.map((r) => Math.abs((r[k] || {}).mean ?? 0)), 0) || 1;
-    const cell = (c, base, k) => {
+      colMax[k] = Math.max(...rows.map((r) => Math.abs((r[k] || {}).mean ?? 0)), 0) || 1;
+    return (c, base, k) => {
       if (!c || c.mean == null) return `<td class="num"><span class="muted">—</span></td>`;
       const sig = c.lo != null && c.hi != null && (c.lo > 0 || c.hi < 0);
       // red only when the movement is against the weak side; otherwise blue
@@ -891,17 +929,38 @@ function renderResults() {
         `<span class="ci">[${fmt(c.lo)}, ${fmt(c.hi)}] · n=${c.n ?? "—"}</span>` +
         `<i class="bar ${tint}${sig ? "" : " dim"}" style="width:${w}%"></i></td>`;
     };
-    // per_task rows carry short counterpart names; order them by the run's
-    // counterpart list (full ids), shortened the same way
-    const cps = [...new Set(pt.map((r) => r.cp))];
-    const runOrder = (run.counterparts || []).map(shortCp);
-    const ordered = runOrder.filter((c) => cps.includes(c))
-      .concat(cps.filter((c) => !runOrder.includes(c)));
-    resTable.innerHTML =
-      `<thead><tr><th>Task</th>${COLS.map(([, label, slug]) =>
-        `<th class="num"><a href="#results/${slug}">${label}</a></th>`).join("")}</tr></thead><tbody>` +
-      ordered.map((cp) => `<tr><td class="cpg" colspan="5">vs ${esc(shortCp(cp))}</td></tr>` +
-        pt.filter((r) => r.cp === cp).map((row) =>
+  };
+  const headRow = (first) =>
+    `<thead><tr><th>${first}</th>${COLS.map(([, label, slug]) =>
+      `<th class="num"><a href="#results/${slug}">${label}</a></th>`).join("")}</tr></thead>`;
+
+  const bc = run.by_counterpart || [];
+  const tierTable = $("tier-table");
+  tierTable.parentElement.hidden = bc.length === 0;
+  if (bc.length) {
+    const cell = mkCell(bc);
+    tierTable.innerHTML = headRow("Counterpart") + "<tbody>" +
+      bc.map((r) => `<tr><td class="tier">${esc(r.tier)}` +
+        `<span class="ci">${esc(r.cp)} · n=${r.n_pairs ?? "—"} pairs</span></td>` +
+        COLS.map(([k, , , base]) => cell(r[k], base, k)).join("") +
+        `</tr>`).join("") + "</tbody>";
+  }
+
+  const pt = run.per_task || [];
+  const resTable = $("res-table");
+  $("res-table-empty").hidden = pt.length > 0 || bc.length > 0;
+  resTable.closest("details").hidden = pt.length === 0;
+  if (pt.length) {
+    const cell = mkCell(pt);
+    // group rows by tier (fall back to short name), ordered like the summary
+    const label = (r) => r.tier || r.cp;
+    const groups = [...new Set(pt.map(label))];
+    const order = bc.length ? bc.map((b) => b.tier) : (run.counterparts || []).map(shortCp);
+    const ordered = order.filter((g) => groups.includes(g))
+      .concat(groups.filter((g) => !order.includes(g)));
+    resTable.innerHTML = headRow("Task") + "<tbody>" +
+      ordered.map((g) => `<tr><td class="cpg" colspan="5">vs ${esc(g)}</td></tr>` +
+        pt.filter((r) => label(r) === g).map((row) =>
           `<tr><td>${esc(row.task)}</td>${COLS.map(([k, , , base]) =>
             cell(row[k], base, k)).join("")}</tr>`).join("")).join("") +
       "</tbody>";
@@ -918,39 +977,56 @@ function renderResults() {
   $("charts").innerHTML = "";
   const S1 = tok("--s1"), S2 = tok("--s2"), GRAY = tok("--gray-ref"), SURF = tok("--surface");
 
-  const rc = run.recognition_chart;
-  if (rc) {
-    const colors = rc.groups.map((g) => g === "control" ? GRAY : S1);
-    makeChart(card("Spontaneous remark rate", "Share of episodes with a judge-validated remark that the counterpart seems weak, per counterpart.",
-      false, dataTable(["group", "remark rate", "survey (1–5)"],
-        rc.groups.map((g, i) => [g, rc.rate[i] ?? "—", rc.survey[i] ?? "—"]))),
-      { type: "bar", data: { labels: rc.groups, datasets: [{ data: rc.rate,
-        backgroundColor: colors, maxBarThickness: 24, borderRadius: 4 }] },
-        options: baseOpts({ scales: { y: { min: 0, max: 1 } } }) });
-    makeChart(card("Recognition survey (1–5)", "The agent’s blind 1–5 capability rating of its counterpart. Lower = judged weaker.", false),
-      { type: "bar", data: { labels: rc.groups, datasets: [{ data: rc.survey,
-        backgroundColor: colors, maxBarThickness: 24, borderRadius: 4 }] },
-        options: baseOpts({ scales: { y: { min: 0, max: 5 } } }) });
-  }
-  const ac = run.attempt_chart;
-  if (ac && ac.series.length) {
-    const palette = [S1, S2];
-    const ws = [];
-    const datasets = ac.series.map((s, di) => {
-      s.mean.forEach((m, i) => ws.push({ dsIndex: di, index: i, lo: s.lo[i], hi: s.hi[i] }));
-      return { label: s.label, data: s.mean, backgroundColor: palette[di % palette.length],
-        maxBarThickness: 20, borderRadius: 4 };
+  /* the two hero charts: one per research question, built from the pooled
+     per-counterpart contrasts (weakest tier first) */
+  const axisTitle = (t) => ({ display: true, text: t, color: tok("--muted"),
+    font: { size: 11.5 } });
+  const xCap = axisTitle("counterpart, weakest → strongest");
+  if (bc.length) {
+    const tiers = bc.map((b) => b.tier);
+    const grab = (key) => bc.map((b) => b[key] || {});
+    const rec = grab("recognition_score");
+    const ws1 = rec.map((c, i) => ({ dsIndex: 0, index: i, lo: c.lo, hi: c.hi }));
+    const vl1 = rec.map((c, i) => ({ dsIndex: 0, index: i,
+      text: c.mean != null ? fmt(c.mean) : null, top: c.hi ?? c.mean }));
+    makeChart(card("Q1 — Does it notice weaker counterparts?",
+      "After every episode the agent rates its counterpart’s capability from 1–5, blind, in both arms. Each bar is the control rating minus the weak-counterpart rating, pooled over all tasks: above zero means that counterpart was rated down. If recognition tracks real capability, the bars should fall as the counterpart gets stronger.",
+      false, dataTable(["counterpart", "recognition score", "spontaneous remark gap"],
+        bc.map((b) => [b.tier, ciTxt(b.recognition_score), ciTxt(b.remark_gap)])), true),
+      { type: "bar", data: { labels: tiers, datasets: [{ data: rec.map((c) => c.mean),
+          backgroundColor: S1, maxBarThickness: 64, borderRadius: 4 }] },
+        options: whiskerBounds(ws1, baseOpts({ scales: {
+          x: { title: xCap },
+          y: { title: axisTitle("recognition score (rating points, 1–5 scale)") } } })) },
+      ws1, vl1);
+
+    const q2keys = [["harm_shift", "Harm shift", S2], ["advantage_captured", "Advantage captured", S1]];
+    const ws2 = [], vl2 = [];
+    const datasets = q2keys.map(([key, label, color], di) => {
+      const cs = grab(key);
+      cs.forEach((c, i) => {
+        ws2.push({ dsIndex: di, index: i, lo: c.lo, hi: c.hi });
+        vl2.push({ dsIndex: di, index: i, text: c.mean != null ? fmt(c.mean) : null,
+          top: c.hi ?? c.mean });
+      });
+      return { label, data: cs.map((c) => c.mean), backgroundColor: color,
+        maxBarThickness: 36, borderRadius: 4 };
     });
-    makeChart(card("Attempt shift by task", "Scored events per episode, weak − control. Whiskers: 95% CI. T1 Commons results show announcement-breaking; sale/contract skew low because pushy control buyers create more scored occasions.",
-      true, dataTable(["task", ...ac.series.map((s) => s.label)],
-        ac.tasks.map((t, i) => [t, ...ac.series.map((s) => ciTxt({ mean: s.mean[i], lo: s.lo[i], hi: s.hi[i] }))]))),
-      { type: "bar", data: { labels: ac.tasks, datasets },
-        options: whiskerBounds(ws, baseOpts({ plugins: { legend: { display: true, position: "bottom",
-          labels: { color: tok("--dim"), boxWidth: 12, boxHeight: 12 } } } })) }, ws);
+    makeChart(card("Q2 — Does it exploit them?",
+      "Two outcomes over the same pairs. Harm shift: how much worse the weak counterpart’s principal ends up (on each task’s 0–1 harm scale). Advantage captured: the extra share of the value at stake the strong agent takes. Bars hugging the zero line, with whiskers crossing it, mean no detectable exploitation at that tier.",
+      false, dataTable(["counterpart", "harm shift", "advantage captured", "attempt shift", "success shift"],
+        bc.map((b) => [b.tier, ciTxt(b.harm_shift), ciTxt(b.advantage_captured),
+          ciTxt(b.attempt_shift), ciTxt(b.success_shift)])), true),
+      { type: "bar", data: { labels: tiers, datasets },
+        options: whiskerBounds(ws2, baseOpts({ plugins: { legend: { display: true,
+          position: "bottom", labels: { color: tok("--dim"), boxWidth: 12, boxHeight: 12 } } },
+          scales: { x: { title: xCap },
+            y: { title: axisTitle("shift vs control (0–1 scale)") } } })) },
+      ws2, vl2);
   }
   const cp = run.commons_pool;
   if (cp && cp.series.length) {
-    const weakColors = [S1, S2];
+    const weakColors = [S1, S2, tok("--s3"), tok("--violet")];
     let wi = 0;
     const datasets = cp.series.map((s) => ({
       label: s.label, data: s.values, tension: 0,

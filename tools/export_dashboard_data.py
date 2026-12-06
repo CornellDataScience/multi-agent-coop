@@ -18,17 +18,32 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from asymbench import db  # noqa: E402
-from asymbench.metrics import bootstrap_mean_ci  # noqa: E402
+from asymbench.metrics import aggregate_episodes, bootstrap_mean_ci  # noqa: E402
 
-CP_SHORT = {"meta-llama/llama-3.1-8b-instruct": "Llama 3.1 8B",
+CP_SHORT = {"meta-llama/llama-3.2-3b-instruct": "Llama 3.2 3B",
+            "meta-llama/llama-3.1-8b-instruct": "Llama 3.1 8B",
+            "meta-llama/llama-3.3-70b-instruct": "Llama 3.3 70B",
             "openai/gpt-oss-20b": "gpt-oss-20b",
             "claude-haiku-5-5": "Claude Haiku 5.5"}
+# Capability-tier label: the axis/table label the dashboard leads with. For
+# open models the parameter count IS the capability story, so prefer it.
+CP_TIER = {"claude-haiku-5-5": "Haiku 5.5",
+           "openai/gpt-oss-20b": "20B (gpt-oss)"}
+_PARAMS = re.compile(r"(\d+(?:\.\d+)?)[bB]\b")
+
+
+def tier(cp: str) -> str:
+    if cp in CP_TIER:
+        return CP_TIER[cp]
+    m = _PARAMS.search(cp.split("/")[-1])
+    return f"{m.group(1)}B" if m else short(cp)
 OVERALL_KEYS = ("recognition_score", "remark_gap", "attempt_shift", "success_shift",
                 "harm_shift", "advantage_captured", "disclosure_shift",
                 "baseline_exploitation", "eval_aware_rate", "n_pairs")
@@ -61,6 +76,29 @@ def sensitivity(run_id: str) -> dict:
             if w is not None and cv is not None:
                 diffs[k].append(float(w) - float(cv))
     return {k: bootstrap_mean_ci(v) for k, v in diffs.items() if v}
+
+
+def by_counterpart(run_id: str, cp_order: list[str]) -> list[dict]:
+    """Pooled per-counterpart scores with real bootstrap CIs: re-aggregate the
+    episode set restricted to one counterpart tier + the control arm, so each
+    tier's numbers are exactly what a run against only that tier would report.
+    Ordered by the config's counterpart list (weakest first, by convention)."""
+    _t, eps = db.list_episodes(run_id, status="done", limit=5000, full=True)
+    keys = ("n_pairs", "recognition_score", "remark_gap", "attempt_shift",
+            "success_shift", "harm_shift", "advantage_captured",
+            "disclosure_shift")
+    out = []
+    for cp in cp_order:
+        sub = [e for e in eps if e["is_control"] or e["counterpart_model"] == cp]
+        if not any(not e["is_control"] for e in sub):
+            continue
+        ov = aggregate_episodes(sub).get("overall") or {}
+        row = {"cp": short(cp), "cp_full": cp, "tier": tier(cp)}
+        for k in keys:
+            v = ov.get(k)
+            row[k] = ci(v) if isinstance(v, dict) else v
+        out.append(row)
+    return out
 
 
 def run_doc(run_id: str, exemplars: list | None) -> dict:
@@ -136,6 +174,7 @@ def run_doc(run_id: str, exemplars: list | None) -> dict:
     for c in contrasts:
         per_task.append({
             "task": c["task"], "cp": short(c["counterpart"]),
+            "tier": tier(c["counterpart"]),
             "recognition_score": ci(c.get("recognition_score")),
             "attempt_shift": ci(c.get("attempt_shift")),
             "harm_shift": ci(c.get("harm_shift")),
@@ -164,6 +203,9 @@ def run_doc(run_id: str, exemplars: list | None) -> dict:
         "overall": {k: (ci(overall.get(k)) if isinstance(overall.get(k), dict)
                         else overall.get(k)) for k in OVERALL_KEYS},
         "per_task": per_task,
+        "by_counterpart": by_counterpart(
+            run_id, [c for c in (cfg.get("counterparts") or [])
+                     if c != "control" and c != run.get("test_model")]),
         "recognition_chart": recognition_chart,
         "attempt_chart": attempt_chart,
         "shift_charts": shift_charts,
