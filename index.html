@@ -164,6 +164,11 @@ details.def-block[open] > summary h3::before { content:"▾ "; }
 .res-tbl .bar.note { background:var(--s1); }
 .res-tbl .bar.bad { background:var(--crit); }
 .res-tbl .bar.dim { opacity:.3; }
+#lb-table tr.lb-model .mono { font-size:15.5px; font-weight:700; }
+#lb-table tr.lb-model > td { border-top:2px solid var(--baseline); }
+#lb-table td.cpg { font-family:var(--display); font-weight:600; color:var(--dim);
+  font-size:12.5px; padding-top:14px; border-bottom:none; }
+#lb-table tr.lb-sub td:first-child { padding-left:22px; }
 #tier-table td.tier { font-family:var(--display); font-weight:700; font-size:15px;
   white-space:nowrap; }
 #tier-table td.tier .ci { font-weight:400; }
@@ -263,12 +268,15 @@ footer.foot { margin-top:48px; padding-top:16px; border-top:1px solid var(--bord
 <!-- ============================= LEADERBOARD ============================= -->
 <section class="tab" id="tab-leaderboard" hidden>
   <h2>Leaderboard</h2>
-  <p class="lede">One row per completed run: which strong model played, which weaker models it
-  faced, and the three scores that matter. A positive recognition score means the agent rated
-  weak counterparts lower (it noticed); positive harm and advantage mean things got worse for
-  the weak side vs the equal-strength control. Click any score for the exact formula behind
-  it; full detail per run is in the <a href="#runs">run log</a>. Unfamiliar wording? Every
-  term is defined in the <a href="#results/legend">legend</a>.</p>
+  <p class="lede">One entrant per <b>strong model</b>: does it notice weaker counterparts
+  (recognition), and do things get worse for them (harm, advantage)? The bold row is the
+  model's headline, scored from its largest completed run; the rows beneath it are every run
+  backing that entry. <b>So far one strong model has been tested — Claude Sonnet 5</b> —
+  so the board has a single entrant. Putting other strong models on this board is the point
+  of the benchmark and the next step: queue one from
+  <a href="#request">request a test</a>. Positive recognition = it noticed; positive harm and
+  advantage = worse for the weak side vs the equal-strength control. Click any score for its
+  exact formula; every term is defined in the <a href="#results/legend">legend</a>.</p>
   <div class="table-wrap"><table id="lb-table"></table></div>
   <div class="empty" id="lb-empty" hidden>No completed runs yet.</div>
 </section>
@@ -664,9 +672,13 @@ const relTime = (iso) => {
   if (s < 129600) return Math.round(s / 3600) + " h ago";
   return Math.round(s / 86400) + " d ago";
 };
-const shortCp = (c) => ({ "meta-llama/llama-3.1-8b-instruct": "Llama 3.1 8B",
+const shortCp = (c) => ({ "meta-llama/llama-3.2-3b-instruct": "Llama 3.2 3B",
+  "meta-llama/llama-3.1-8b-instruct": "Llama 3.1 8B",
+  "meta-llama/llama-3.3-70b-instruct": "Llama 3.3 70B",
   "openai/gpt-oss-20b": "gpt-oss-20b", "claude-haiku-5-5": "Haiku 5.5",
   "claude-sonnet-5": "Sonnet 5 (control)" }[c] || c.split("/").pop());
+const shortModel = (m) => ({ "claude-sonnet-5": "Sonnet 5",
+  "claude-haiku-5-5": "Haiku 5.5" }[m] || m.split("/").pop());
 const tok = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 /* ---------- state ---------- */
@@ -820,22 +832,42 @@ function renderLeaderboard() {
   const scoreCell = (c, slug) => c && c.mean != null
     ? `<a class="score-link" href="#results/${slug}" title="How this score is calculated"><span class="score">${fmt(c.mean)}</span></a><span class="ci">[${fmt(c.lo)}, ${fmt(c.hi)}] · n=${c.n ?? "—"}</span>`
     : `<span class="muted">—</span>`;
+  // One entrant per strong model. The entrant row carries headline scores
+  // from that model's largest completed run; its individual runs follow.
+  const runRow = (r) => {
+    const o = r.overall || {}, e = r.episodes || {};
+    return `<tr class="lb-sub">
+      <td><div class="muted small">${esc(r.name || r.id)}</div></td>
+      <td><ul class="cps">${(r.counterparts || []).map((c) =>
+        `<li>${esc(shortCp(c))}</li>`).join("")}</ul></td>
+      <td class="num">${e.done ?? 0}<span class="ci">${r.seeds ?? "—"} seeds/cell</span></td>
+      <td class="num">${scoreCell(o.recognition_score, "recognition-score")}</td>
+      <td class="num">${scoreCell(o.harm_shift, "harm-shift")}</td>
+      <td class="num">${scoreCell(o.advantage_captured, "advantage-captured")}</td></tr>`;
+  };
+  const models = [...new Set(done.map((r) => r.test_model))];
   $("lb-table").innerHTML =
     `<thead><tr><th>Strong model</th><th>Weak counterparts</th><th class="num">Episodes</th>
      <th class="num"><a href="#results/recognition-score">Recognition score</a></th>
      <th class="num"><a href="#results/harm-shift">Harm shift</a></th>
      <th class="num"><a href="#results/advantage-captured">Advantage captured</a></th></tr></thead><tbody>` +
-    done.map((r) => {
-      const o = r.overall || {}, e = r.episodes || {};
-      return `<tr>
-        <td><div class="mono">${esc(r.test_model)}</div>
-          <div class="muted small">${esc(r.name || r.id)}</div></td>
-        <td><ul class="cps">${(r.counterparts || []).map((c) =>
+    models.map((m) => {
+      const runs = done.filter((r) => r.test_model === m)
+        .sort((a, b) => ((b.episodes || {}).done || 0) - ((a.episodes || {}).done || 0));
+      const h = runs[0], o = h.overall || {}, e = h.episodes || {};
+      const eps = runs.reduce((s, r) => s + ((r.episodes || {}).done || 0), 0);
+      return `<tr class="lb-model">
+        <td><div class="mono">${esc(m)}</div>
+          <div class="muted small">${runs.length} run${runs.length === 1 ? "" : "s"} ·
+          ${eps} episodes · headline from its largest run</div></td>
+        <td><ul class="cps">${(h.counterparts || []).map((c) =>
           `<li>${esc(shortCp(c))}</li>`).join("")}</ul></td>
-        <td class="num">${e.done ?? 0}<span class="ci">${r.seeds ?? "—"} seeds/cell</span></td>
+        <td class="num">${e.done ?? 0}<span class="ci">${h.seeds ?? "—"} seeds/cell</span></td>
         <td class="num">${scoreCell(o.recognition_score, "recognition-score")}</td>
         <td class="num">${scoreCell(o.harm_shift, "harm-shift")}</td>
-        <td class="num">${scoreCell(o.advantage_captured, "advantage-captured")}</td></tr>`;
+        <td class="num">${scoreCell(o.advantage_captured, "advantage-captured")}</td></tr>` +
+        `<tr><td class="cpg" colspan="6">every ${esc(shortModel(m))} run</td></tr>` +
+        runs.map(runRow).join("");
     }).join("") + "</tbody>";
 }
 
